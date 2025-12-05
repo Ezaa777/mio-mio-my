@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Editor Manager - Enhanced Editor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/lint.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --bg-quaternary: #30363d;
+            --text-primary: #f0f6fc;
+            --text-secondary: #8b949e;
+            --text-accent: #58a6ff;
+            --border-color: #30363d;
+            --shadow-sm: 0 1px 0 rgba(27, 31, 35, 0.1);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.2);
+            --accent-primary: #238636;
+            --accent-danger: #f85149;
+            --accent-warning: #f0c14b;
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            padding: 16px 0;
+            transition: var(--transition);
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+            transform: translateX(0);
+            box-shadow: var(--shadow-md);
+        }
+
+        .sidebar.hidden {
+            transform: translateX(-100%);
+        }
+
+        .sidebar.visible {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            display: none;
+            padding: 12px 16px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+            padding: 8px 0;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .back-btn:hover {
+            background-color: var(--bg-quaternary);
+            color: var(--text-primary);
+        }
+
+        .back-btn i {
+            font-size: 14px;
+        }
+
+        .sidebar-toggle {
+            background: linear-gradient(135deg, var(--text-accent), #1f6feb);
+            color: white;
+            border: none;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 14px;
+            min-width: auto;
+            flex: none;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .sidebar-toggle:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .file-tree {
+            padding: 0 16px;
+        }
+
+        .file-item {
+            padding: 8px 12px 8px calc(12px + 20px * var(--level, 0));
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            margin: 4px 0;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .file-item::before {
+            content: '';
+            position: absolute;
+            left: calc(12px + 20px * var(--level, 0));
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 4px;
+            background: var(--text-accent);
+            border-radius: 50%;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .file-item:hover {
+            background: var(--bg-quaternary);
+            transform: translateX(4px);
+        }
+
+        .file-item:hover::before {
+            opacity: 1;
+        }
+
+        .file-item.active {
+            background: linear-gradient(135deg, var(--text-accent), #1f6feb);
+            color: white;
+        }
+
+        .file-item.active .file-icon {
+            color: white;
+        }
+
+        .expand-icon {
+            cursor: pointer;
+            margin-right: 8px;
+            width: 16px;
+            text-align: center;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            font-size: 12px;
+        }
+
+        .expand-icon:hover {
+            color: var(--text-accent);
+            transform: rotate(90deg);
+        }
+
+        .file-icon {
+            margin-right: 8px;
+            width: 16px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .folder-icon {
+            color: var(--accent-primary);
+        }
+
+        .file-name {
+            cursor: pointer;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .toolbar {
+            padding: 12px 16px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 10;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--text-accent), #1f6feb);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 13px;
+            min-width: 80px;
+            flex: 1;
+            max-width: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--accent-danger), #ec6549);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 4px 8px rgba(248, 81, 73, 0.3);
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            margin-left: 280px;
+            transition: var(--transition);
+        }
+
+        .main.sidebar-hidden {
+            margin-left: 0;
+        }
+
+        .editor-container {
+            flex: 1;
+            position: relative;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-primary);
+        }
+
+        .editor-header {
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .editor-statusbar {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 6px 16px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        #preview {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: none;
+            box-sizing: border-box;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: none;
+            cursor: pointer;
+            border-right: 1px solid var(--border-color);
+            font-size: 14px;
+            flex: 1;
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+            font-weight: 500;
+        }
+
+        .tab::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--text-accent);
+            transform: scaleX(0);
+            transition: var(--transition);
+        }
+
+        .tab.active {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .tab.active::after {
+            transform: scaleX(1);
+        }
+
+        .tab:hover {
+            background: var(--bg-quaternary);
+            color: var(--text-accent);
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 10px 12px;
+            background: var(--bg-quaternary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            min-width: 140px;
+            box-sizing: border-box;
+            transition: var(--transition);
+            font-size: 13px;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--text-accent);
+            box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.2);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+            margin: 10% auto;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            width: 90%;
+            max-width: 450px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            transform: scale(0.9);
+            animation: scaleIn 0.3s ease forwards;
+        }
+
+        @keyframes scaleIn {
+            to { transform: scale(1); }
+        }
+
+        .modal h3 {
+            margin-top: 0;
+            color: var(--text-primary);
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .modal h3::before {
+            content: '\f1f8';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            color: var(--accent-danger);
+        }
+
+        .modal p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .modal select {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-quaternary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .modal select:focus {
+            outline: none;
+            border-color: var(--text-accent);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .modal .btn {
+            flex: none;
+            min-width: auto;
+            padding: 12px 24px;
+            font-size: 14px;
+        }
+
+        .close {
+            color: var(--text-secondary);
+            float: right;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: 50%;
+            padding: 4px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close:hover {
+            color: var(--accent-danger);
+            background: rgba(248, 81, 73, 0.1);
+        }
+
+        .btn-disabled {
+            background: var(--bg-quaternary);
+            cursor: not-allowed;
+            opacity: 0.6;
+            transform: none !important;
+        }
+
+        .btn-disabled:hover {
+            background: var(--bg-quaternary);
+            box-shadow: none;
+        }
+
+        /* CodeMirror Enhancements */
+        .CodeMirror {
+            height: calc(100% - 50px) !important;
+            font-size: 14px;
+            line-height: 1.6;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .CodeMirror-gutters {
+            background-color: var(--bg-tertiary);
+            border-right: 1px solid var(--border-color);
+        }
+
+        .CodeMirror-foldgutter-open,
+        .CodeMirror-foldgutter-folded {
+            color: var(--text-secondary);
+        }
+
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .sidebar-header {
+                display: block;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .toolbar {
+                padding: 8px 12px;
+                gap: 6px;
+            }
+
+            .btn {
+                padding: 8px 12px;
+                font-size: 12px;
+                min-width: auto;
+                flex: none;
+            }
+
+            input[type="text"] {
+                min-width: 120px;
+                flex: none;
+                width: auto;
+            }
+
+            .tabs .tab {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+
+            .CodeMirror {
+                font-size: 13px;
+            }
+
+            .file-item {
+                padding: 10px 12px 10px calc(12px + 20px * var(--level, 0));
+                font-size: 13px;
+            }
+
+            .expand-icon,
+            .file-icon {
+                font-size: 11px;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 15% auto;
+                padding: 20px;
+            }
+
+            .editor-header {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+
+            .editor-statusbar {
+                padding: 4px 12px;
+                font-size: 11px;
+            }
+
+            .modal select {
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .btn {
+                padding: 7px 10px;
+                font-size: 11px;
+            }
+
+            .tab {
+                padding: 8px 8px;
+                font-size: 12px;
+            }
+
+            .CodeMirror {
+                font-size: 12px;
+            }
+
+            .sidebar {
+                width: 260px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <button class="back-btn" onclick="toggleSidebar()">
+                <i class="fas fa-chevron-left"></i>
+                Kembali ke Menu
+            </button>
+        </div>
+        <div class="file-tree" id="fileTree">
+        </div>
+    </div>
+    <div class="main" id="main">
+        <div class="toolbar">
+            <button class="sidebar-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i> Menu
+            </button>
+            <button class="btn" onclick="createNewFile()">
+                <i class="fas fa-file-plus"></i> New File
+            </button>
+            <button class="btn" onclick="createNewFolder()">
+                <i class="fas fa-folder-plus"></i> New Folder
+            </button>
+            <button class="btn" onclick="renameCurrent()">
+                <i class="fas fa-edit"></i> Rename
+            </button>
+            <button class="btn btn-danger" onclick="showDeleteModal()">
+                <i class="fas fa-trash"></i> Delete
+            </button>
+            <input type="text" id="newNameInput" placeholder="Masukkan nama..." style="display: none;">
+            <button class="btn" onclick="toggleReview()">
+                <i class="fas fa-eye"></i> Preview
+            </button>
+        </div>
+        <div class="tabs">
+            <button class="tab active" data-tab="edit" onclick="switchTab('edit')">
+                <i class="fas fa-edit"></i> Edit
+            </button>
+            <button class="tab" data-tab="preview" onclick="switchTab('preview')">
+                <i class="fas fa-desktop"></i> Preview
+            </button>
+        </div>
+        <div class="editor-container">
+            <div class="editor-header">
+                <span id="currentFile">Tidak ada file terbuka</span>
+                <span id="lineInfo">Baris 1, Kolom 1</span>
+            </div>
+            <textarea id="editor"></textarea>
+            <div class="editor-statusbar">
+                <span id="modeInfo">Plain Text</span>
+                <span id="cursorInfo">Baris 1, Kolom 1</span>
+            </div>
+            <iframe id="preview"></iframe>
+        </div>
+    </div>
+
+    <!-- Delete Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeDeleteModal()">&times;</span>
+            <h3>Hapus Item</h3>
+            <p>Pilih file atau folder yang ingin Anda hapus. Aksi ini tidak dapat dibatalkan.</p>
+            <select id="deleteSelect" size="8">
+                <!-- Options will be populated by JS -->
+            </select>
+            <div class="modal-buttons">
+                <button class="btn" onclick="closeDeleteModal()">Batal</button>
+                <button class="btn btn-danger" id="confirmDeleteBtn" onclick="confirmDelete()">Hapus Terpilih</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/javascript-hint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/xml-hint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/css-hint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/xml-fold.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/comment-fold.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/brace-fold.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+
+    <script>
+        const STORAGE_KEY = 'codeEditorFiles';
+        let files = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { '/': null };
+        let currentPath = '/';
+        let currentFolder = '/';
+        let mode = '';
+        let pendingType = '';
+        let pendingOldPath = '';
+        let expandedFolders = new Set(['/']);
+        let sidebarVisible = false;
+        let cmEditor;
+
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(files));
+        }
+
+        function getAllDeletableItems() {
+            return Object.keys(files).filter(p => p !== '/').sort((a, b) => a.localeCompare(b));
+        }
+
+        function getMode(path) {
+            if (isFolder(path)) return 'text/plain';
+            const ext = path.split('.').pop()?.toLowerCase();
+            switch (ext) {
+                case 'html': return 'htmlmixed';
+                case 'js':
+                case 'javascript': return 'javascript';
+                case 'css': return 'css';
+                case 'json': return 'application/json';
+                case 'xml': return 'xml';
+                default: return 'text/plain';
+            }
+        }
+
+        function updateStatusBar() {
+            if (!cmEditor) return;
+            const cursor = cmEditor.getCursor();
+            const modeName = cmEditor.getOption('mode');
+            document.getElementById('cursorInfo').textContent = `Baris ${cursor.line + 1}, Kolom ${cursor.ch + 1}`;
+            document.getElementById('modeInfo').textContent = modeName.replace(/^(text\/|application\/)/, '').toUpperCase();
+            document.getElementById('currentFile').textContent = currentPath.split('/').pop() || 'Tidak ada file terbuka';
+        }
+
+        function initEditor() {
+            cmEditor = CodeMirror.fromTextArea(document.getElementById('editor'), {
+                lineNumbers: true,
+                mode: 'text/plain',
+                theme: 'dracula',
+                foldGutter: true,
+                gutters: ["CodeMirror-linenumbers", "CodeMirror-foldgutter"],
+                extraKeys: {
+                    "Ctrl-Space": "autocomplete",
+                    "Ctrl-Q": function(cm) { cm.foldCode(cm.getCursor()); },
+                    "Tab": "indentMore",
+                    "Shift-Tab": "indentLess"
+                },
+                hintOptions: { completeSingle: false },
+                autofocus: true,
+                matchBrackets: true,
+                autoCloseBrackets: true,
+                styleActiveLine: true,
+                lineWrapping: true,
+                scrollPastEnd: true
+            });
+            cmEditor.on('change', () => {
+                if (!cmEditor.getOption('readOnly') && currentPath) {
+                    saveFile();
+                }
+                updateStatusBar();
+            });
+            cmEditor.on('cursorActivity', updateStatusBar);
+            updateStatusBar();
+        }
+
+        function isFolder(path) {
+            return files[path] === null;
+        }
+
+        function getChildren(parentPath) {
+            const parentDepth = parentPath.split('/').filter(part => part !== '').length;
+            const children = Object.keys(files).filter(p => {
+                if (p === parentPath) return false;
+                const pDepth = p.split('/').filter(part => part !== '').length;
+                if (pDepth !== parentDepth + 1) return false;
+                const parentPrefix = parentPath === '/' ? '/' : parentPath + '/';
+                return p.startsWith(parentPrefix);
+            }).sort((a, b) => a.localeCompare(b));
+            return children;
+        }
+
+        function renderFileTree() {
+            const tree = document.getElementById('fileTree');
+            tree.innerHTML = '';
+            renderNode(tree, '/', 0);
+            expandedFolders.forEach(path => {
+                const item = document.querySelector(`[data-path="${path}"]`);
+                if (item) {
+                    expandFolder(path, item);
+                }
+            });
+        }
+
+        function renderNode(container, path, level) {
+            const isFolder_ = isFolder(path);
+            const name = path.split('/').pop() || 'Root';
+            const item = document.createElement('div');
+            item.className = `file-item ${isFolder_ ? 'folder' : 'file'} ${path === currentPath ? 'active' : ''}`;
+            item.dataset.path = path;
+            item.dataset.level = level;
+            item.style.setProperty('--level', level);
+            let html = '';
+            if (isFolder_) {
+                const expandClass = expandedFolders.has(path) ? 'fas fa-chevron-down' : 'fas fa-chevron-right';
+                html += `<i class="expand-icon ${expandClass}" onclick="toggleFolder(event, '${path}')"></i><i class="fas fa-folder file-icon folder-icon"></i>`;
+            } else {
+                html += `<i class="fas fa-file file-icon"></i>`;
+            }
+            html += `<span class="file-name" onclick="openFile('${path}')">${name}</span>`;
+            item.innerHTML = html;
+            container.appendChild(item);
+        }
+
+        function expandFolder(path, item) {
+            const children = getChildren(path);
+            children.forEach(child => renderNode(item.parentNode, child, parseInt(item.dataset.level) + 1));
+            expandedFolders.add(path);
+            const icon = item.querySelector('.expand-icon');
+            if (icon) {
+                icon.className = 'expand-icon fas fa-chevron-down';
+            }
+        }
+
+        function collapseFolder(path, item) {
+            let next = item.nextSibling;
+            while (next && parseInt(next.dataset.level) > parseInt(item.dataset.level)) {
+                next.remove();
+                next = item.nextSibling;
+            }
+            expandedFolders.delete(path);
+            const icon = item.querySelector('.expand-icon');
+            if (icon) {
+                icon.className = 'expand-icon fas fa-chevron-right';
+            }
+        }
+
+        function toggleFolder(e, path) {
+            e.stopPropagation();
+            const item = e.target.parentElement;
+            if (expandedFolders.has(path)) {
+                collapseFolder(path, item);
+            } else {
+                expandFolder(path, item);
+            }
+        }
+
+        function toggleSidebar() {
+            sidebarVisible = !sidebarVisible;
+            const sidebar = document.getElementById('sidebar');
+            const main = document.getElementById('main');
+            if (window.innerWidth <= 768) {
+                sidebar.classList.toggle('visible', sidebarVisible);
+                sidebar.classList.toggle('hidden', !sidebarVisible);
+                main.classList.toggle('sidebar-hidden', sidebarVisible);
+            } else {
+                // On desktop, always show sidebar
+                sidebar.classList.remove('hidden');
+                sidebar.classList.remove('visible');
+                main.classList.remove('sidebar-hidden');
+                sidebarVisible = true;
+            }
+        }
+
+        function createNewFile() {
+            mode = 'create';
+            pendingType = 'file';
+            showInput();
+        }
+
+        function createNewFolder() {
+            mode = 'create';
+            pendingType = 'folder';
+            showInput();
+        }
+
+        function renameCurrent() {
+            if (!currentPath || currentPath === '/') return;
+            mode = 'rename';
+            pendingOldPath = currentPath;
+            showInput(true);
+        }
+
+        function showInput(withValue = false) {
+            const input = document.getElementById('newNameInput');
+            if (withValue && pendingOldPath) {
+                input.value = pendingOldPath.split('/').pop();
+                input.placeholder = 'Masukkan nama baru...';
+            } else {
+                input.value = '';
+                if (mode === 'create') {
+                    const ext = pendingType === 'file' ? ' (misalnya: index.html)' : '';
+                    input.placeholder = `Masukkan nama ${pendingType}${ext}...`;
+                } else {
+                    input.placeholder = 'Masukkan nama...';
+                }
+            }
+            input.style.display = 'block';
+            input.focus();
+            const handleBlur = () => {
+                const name = input.value.trim();
+                if (name) {
+                    if (mode === 'create') {
+                        const newPath = currentFolder === '/' ? `/${name}` : `${currentFolder}/${name}`;
+                        if (files[newPath]) {
+                            alert('Item sudah ada!');
+                            return;
+                        }
+                        files[newPath] = pendingType === 'folder' ? null : '';
+                        renderFileTree();
+                        saveToStorage();
+                    } else if (mode === 'rename') {
+                        const parent = pendingOldPath.substring(0, pendingOldPath.lastIndexOf('/')) || '/';
+                        const newPath = parent === '/' ? `/${name}` : `${parent}/${name}`;
+                        if (files[newPath]) {
+                            alert('Item sudah ada!');
+                            return;
+                        }
+                        files[newPath] = files[pendingOldPath];
+                        delete files[pendingOldPath];
+                        currentPath = newPath;
+                        renderFileTree();
+                        openFile(newPath);
+                        saveToStorage();
+                    }
+                }
+                input.style.display = 'none';
+                input.value = '';
+                mode = '';
+                pendingType = '';
+                pendingOldPath = '';
+            };
+            input.onblur = handleBlur;
+            input.onkeypress = (e) => {
+                if (e.key === 'Enter') handleBlur();
+            };
+        }
+
+        function showDeleteModal() {
+            const select = document.getElementById('deleteSelect');
+            const confirmBtn = document.getElementById('confirmDeleteBtn');
+            select.innerHTML = '';
+            const items = getAllDeletableItems();
+            if (items.length === 0) {
+                select.innerHTML = '<option disabled>Tidak ada item untuk dihapus</option>';
+                confirmBtn.disabled = true;
+                confirmBtn.classList.add('btn-disabled');
+            } else {
+                items.forEach(path => {
+                    const option = document.createElement('option');
+                    option.value = path;
+                    option.textContent = path;
+                    select.appendChild(option);
+                });
+                select.selectedIndex = 0;
+                confirmBtn.disabled = false;
+                confirmBtn.classList.remove('btn-disabled');
+            }
+            document.getElementById('deleteModal').style.display = 'block';
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+
+        function confirmDelete() {
+            const select = document.getElementById('deleteSelect');
+            const selectedPath = select.value;
+            if (selectedPath) {
+                delete files[selectedPath];
+                currentPath = '/';
+                renderFileTree();
+                openFile(currentPath);
+                saveToStorage();
+            }
+            closeDeleteModal();
+        }
+
+        function openFile(path) {
+            if (currentPath && !isFolder(currentPath)) saveFile();
+            currentPath = path;
+            currentFolder = isFolder(path) ? path : (path.lastIndexOf('/') >= 0 ? path.substring(0, path.lastIndexOf('/')) : '/');
+            if (isFolder(currentPath)) {
+                expandedFolders.add(currentPath);
+                renderFileTree(); // Re-render to update expand icon
+            }
+            const content = isFolder(currentPath) ? `Folder: ${currentPath}\n\nBerisi:\n${getChildren(currentPath).length === 0 ? '  (kosong)' : getChildren(currentPath).map(c => `  ${c.split('/').pop()}`).join('\n')}` : (files[currentPath] || '');
+            cmEditor.setValue(content);
+            cmEditor.setOption('mode', getMode(path));
+            cmEditor.setOption('readOnly', isFolder(currentPath));
+            renderFileTree();
+            updatePreview();
+            updateStatusBar();
+            if (window.innerWidth <= 768 && sidebarVisible) {
+                toggleSidebar();
+            }
+        }
+
+        function saveFile() {
+            if (currentPath && !isFolder(currentPath)) {
+                files[currentPath] = cmEditor.getValue();
+                saveToStorage();
+            }
+        }
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function updatePreview() {
+            const content = files[currentPath] || '';
+            const preview = document.getElementById('preview');
+            if (currentPath.endsWith('.html')) {
+                preview.srcdoc = content;
+            } else {
+                const doc = preview.contentDocument || preview.contentWindow.document;
+                doc.open();
+                doc.write(`<pre style="white-space: pre-wrap; font-family: 'Segoe UI', monospace; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); color: #212529; padding: 16px; margin: 0; border-radius: 0 0 var(--radius-md) var(--radius-md);">${escapeHtml(content)}</pre>`);
+                doc.close();
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            const wrapper = cmEditor.getWrapperElement();
+            const preview = document.getElementById('preview');
+            const editorHeader = document.querySelector('.editor-header');
+            const editorStatusbar = document.querySelector('.editor-statusbar');
+            if (tabName === 'edit') {
+                wrapper.style.display = 'block';
+                preview.style.display = 'none';
+                editorHeader.style.display = 'flex';
+                editorStatusbar.style.display = 'flex';
+            } else {
+                wrapper.style.display = 'none';
+                preview.style.display = 'block';
+                editorHeader.style.display = 'none';
+                editorStatusbar.style.display = 'none';
+                updatePreview();
+            }
+        }
+
+        function toggleReview() {
+            const preview = document.getElementById('preview');
+            const isShowingPreview = preview.style.display === 'block';
+            switchTab(isShowingPreview ? 'edit' : 'preview');
+        }
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                document.getElementById('sidebar').classList.remove('visible', 'hidden');
+                document.getElementById('main').classList.remove('sidebar-hidden');
+                sidebarVisible = true;
+            } else {
+                // On mobile, hide sidebar by default
+                document.getElementById('sidebar').classList.add('hidden');
+                document.getElementById('main').classList.remove('sidebar-hidden');
+                sidebarVisible = false;
+            }
+        });
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('deleteModal');
+            if (event.target == modal) {
+                closeDeleteModal();
+            }
+        }
+
+        // Inisialisasi
+        initEditor();
+        renderFileTree();
+        openFile('/');
+        switchTab('edit');
+        window.dispatchEvent(new Event('resize'));
+    </script>
+</body>
+</html>

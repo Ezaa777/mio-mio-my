@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Ngobrol seru dengan Megumi Kato, karakter polos tapi menarik yang siap dengerin kamu dengan vibe kalem dan Gen Z!">
+    <meta name="keywords" content="Megumi Kato, AI, chatbot, anime, Saekano">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#ffccde">
+    <meta property="og:title" content="Megumi Kato AI">
+    <meta property="og:description" content="Chat sama Megumi Kato, cewek kalem yang bikin nyaman tapi tetep asyik!">
+    <meta property="og:image" content="https://files.catbox.moe/u8lpgg.png">
+    <meta property="og:url" content="https://whatsapp.com/channel/0029VbAyNZWInlqQZ4NgjO1t">
+    <meta property="og:type" content="website">
+    <title>Megumi Kato AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="https://files.catbox.moe/u8lpgg.png" type="image/png">
+    <link rel="apple-touch-icon" href="https://files.catbox.moe/u8lpgg.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-x: hidden;
+            background: linear-gradient(-45deg, #ffccde, #e0c3fc, #d3e3fc, #ffe4e1);
+            background-size: 400% 400%;
+            animation: gradientFlow 12s ease infinite;
+            transition: filter 0.3s ease;
+        }
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        body.dark-mode {
+            filter: brightness(0.85) contrast(1.1);
+        }
+        .container {
+            width: 100%;
+            max-width: 100%;
+            min-height: 100vh;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(12px);
+        }
+        body.dark-mode .container {
+            background: rgba(30, 30, 30, 0.9);
+            color: #f0f0f0;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            position: sticky;
+            top: 0;
+            background: transparent;
+            z-index: 10;
+        }
+        header h1 {
+            color: #ffccde;
+            font-size: 1.5em;
+            font-weight: 700;
+            text-shadow: 0 0 8px rgba(255, 204, 222, 0.5);
+        }
+        body.dark-mode header h1 {
+            color: #ffd1e6;
+        }
+        .header-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .theme-toggle, .share-button, .dev-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            font-size: 1em;
+            padding: 6px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+        .theme-toggle:hover, .share-button:hover, .dev-button:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: rotate(15deg);
+        }
+        #personality-select {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: #333;
+            font-size: 0.85em;
+            padding: 6px;
+            border-radius: 12px;
+            cursor: pointer;
+            outline: none;
+            transition: background 0.3s;
+        }
+        body.dark-mode #personality-select {
+            background: rgba(255, 255, 255, 0.3);
+            color: #e0e0e0;
+        }
+        #personality-select:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+        .time-display {
+            font-size: 0.8em;
+            color: #333;
+            text-align: center;
+            padding: 5px 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        body.dark-mode .time-display {
+            color: #e0e0e0;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            animation: fadeInUp 0.8s ease;
+        }
+        .profile-img {
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            border: 3px solid #ffccde;
+            transition: transform 0.3s ease;
+        }
+        .profile-img:hover {
+            transform: rotate(5deg) scale(1.1);
+        }
+        .profile p {
+            color: #333;
+            font-size: 0.8em;
+            font-weight: 400;
+        }
+        body.dark-mode .profile p {
+            color: #e0e0e0;
+        }
+        .chat-container {
+            flex-grow: 1;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 10px;
+            margin: 8px 0;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            scroll-behavior: smooth;
+        }
+        body.dark-mode .chat-container {
+            background: rgba(40, 40, 40, 0.2);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        .chat-message {
+            margin: 8px 0;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            position: relative;
+            max-width: 80%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .chat-message.user {
+            background: #ffccde;
+            color: #fff;
+            margin-left: auto;
+            margin-right: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            animation: popInUser 0.4s ease;
+        }
+        .chat-message.megumi {
+            background: rgba(255, 255, 255, 0.7);
+            color: #333;
+            margin-right: auto;
+            margin-left: 8px;
+            animation: popInMegumi 0.4s ease;
+        }
+        body.dark-mode .chat-message.megumi {
+            background: rgba(60, 60, 60, 0.7);
+            color: #e0e0e0;
+        }
+        .chat-message:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .chat-message.megumi.typing {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .chat-message.megumi.typing::after {
+            content: none;
+        }
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #888;
+            border-radius: 50%;
+            display: inline-block;
+            animation: bounce 0.6s infinite alternate;
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        .chat-message img {
+            max-width: 100px;
+            border-radius: 8px;
+            margin-top: 6px;
+        }
+        .heart-particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ff6b6b;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .input-container {
+            display: flex;
+            gap: 8px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            position: sticky;
+            bottom: 0;
+            backdrop-filter: blur(5px);
+        }
+        #user-input {
+            flex-grow: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 15px;
+            font-size: 0.85em;
+            background: rgba(255, 255, 255, 0.5);
+            outline: none;
+            transition: background 0.3s;
+        }
+        #user-input:focus {
+            background: rgba(255, 255, 255, 0.8);
+        }
+        .upload-button, button {
+            padding: 10px;
+            background: #ffccde;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 0.9em;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, box-shadow 0.3s;
+        }
+        .upload-button input {
+            display: none;
+        }
+        .upload-button:hover, button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+        @keyframes popInUser {
+            0% { opacity: 0; transform: translateX(20px) scale(0.8); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes popInMegumi {
+            0% { opacity: 0; transform: translateX(-20px) scale(0.8); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-4px); }
+        }
+        @keyframes heartFloat {
+            0% { opacity: 0.8; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-20px) scale(1.2); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 360px) {
+            header h1 {
+                font-size: 1.3em;
+            }
+            .profile-img {
+                width: 50px;
+                height: 50px;
+            }
+            .profile p {
+                font-size: 0.75em;
+            }
+            .chat-message {
+                font-size: 0.8em;
+                padding: 8px 10px;
+            }
+            #user-input {
+                font-size: 0.8em;
+                padding: 8px;
+            }
+            .upload-button, button {
+                width: 36px;
+                height: 36px;
+                font-size: 0.85em;
+            }
+            #personality-select {
+                font-size: 0.8em;
+                padding: 4px;
+            }
+            .time-display {
+                font-size: 0.75em;
+            }
+            .typing-dot {
+                width: 5px;
+                height: 5px;
+            }
+            .heart-particle {
+                width: 8px;
+                height: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ᴍᴇɢᴜᴍɪ ᴋᴀᴛᴏ ᴀɪ 🌸</h1>
+            <div class="header-buttons">
+                <select id="personality-select" title="Pilih Gaya Megumi">
+                    <option value="kalem">Kalem 😊</option>
+                    <option value="ramah">Ramah 😄</option>
+                    <option value="teasing">Teasing 😏</option>
+                    <option value="bijak">Bijak 🧡</option>
+                </select>
+                <button class="theme-toggle" title="Ganti Tema" onclick="toggleTheme()">🌙</button>
+                <button class="share-button" title="Bagikan" onclick="shareLink()">📤</button>
+                <button class="dev-button" title="Laman Developer" onclick="goToDevPage()">👨‍💻</button>
+            </div>
+        </header>
+        <div class="time-display" id="time-display">Memuat waktu...</div>
+        <div class="profile">
+            <img src="https://files.catbox.moe/u8lpgg.png" alt="Megumi Kato" class="profile-img">
+            <p><strong>Megumi Kato</strong><br>Cewek polos yang super kalem, tapi tetep asyik dan relate sama Gen Z<br>Siap dengerin curhatanmu dengan vibe yang bikin nyaman!</p>
+        </div>
+        <div class="chat-container" id="chat-box"></div>
+        <div class="input-container">
+            <input type="text" id="user-input" placeholder="Ngobrol sama Megumi, apa kabar hari ini? 😊">
+            <label class="upload-button" title="Unggah Gambar">📸
+                <input type="file" id="file-input" accept="image/*">
+            </label>
+            <button onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+    <script>
+        const apiUrl = 'https://text.pollinations.ai/';
+        const imageApiUrl = 'https://image.pollinations.ai/prompt/';
+
+        let conversationHistory = [];
+        let currentPersonality = 'kalem';
+
+        function updateTime() {
+            const now = new Date();
+            const options = {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true,
+                timeZone: 'Asia/Singapore'
+            };
+            const timeString = now.toLocaleTimeString('id-ID', options) + `, ${now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`;
+            document.getElementById('time-display').textContent = timeString;
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        function addHeartParticle(messageElement) {
+            if (currentPersonality !== 'teasing' || Math.random() > 0.3) return; // 30% chance for teasing mode
+            const heart = document.createElement('div');
+            heart.className = 'heart-particle';
+            heart.style.left = `${Math.random() * 80 + 10}%`;
+            heart.style.top = `${Math.random() * 50}%`;
+            messageElement.appendChild(heart);
+            heart.style.animation = `heartFloat ${0.8 + Math.random() * 0.4}s ease forwards`;
+            setTimeout(() => heart.remove(), 1200);
+        }
+
+        // Fungsi untuk menganalisis gambar tanpa API
+        function analyzeImage(file, callback) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                    
+                    // Ambil metadata dasar
+                    const fileSize = (file.size / 1024).toFixed(2); // Ukuran dalam KB
+                    const dimensions = `${img.width}x${img.height}`;
+                    const fileType = file.type.split('/')[1].toUpperCase(); // JPEG, PNG, dll.
+
+                    // Simulasi deskripsi gambar (karena tanpa API)
+                    const genericDescriptions = [
+                        'Kayaknya ini foto yang aesthetic banget ya!',
+                        'Wow, gambarnya bikin penasaran, apa sih ini?',
+                        'Hmm, ini foto apa ya? Kelihatan keren sih!',
+                        'Gambarnya lucu, kayak bikin mood bagus!',
+                        'Sepertinya ini foto yang penuh cerita, lho!'
+                    ];
+                    const description = genericDescriptions[Math.floor(Math.random() * genericDescriptions.length)];
+
+                    // Kembalikan hasil analisis
+                    callback({
+                        description,
+                        metadata: `Tipe: ${fileType}, Ukuran: ${fileSize} KB, Dimensi: ${dimensions}`
+                    });
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.getElementById('personality-select').addEventListener('change', function() {
+            currentPersonality = this.value;
+            conversationHistory = [];
+            const chatBox = document.getElementById('chat-box');
+            const message = document.createElement('div');
+            message.className = 'chat-message megumi';
+            message.innerHTML = `<strong>Megumi:</strong> Hmm, aku ganti gaya jadi ${currentPersonality} ya. Mau cerita apa hari ini? 😊`;
+            chatBox.appendChild(message);
+            addHeartParticle(message);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        });
+
+        async function sendMessage() {
+            const userInput = document.getElementById('user-input').value;
+            const fileInput = document.getElementById('file-input').files[0];
+            const chatBox = document.getElementById('chat-box');
+
+            if (!userInput && !fileInput) return;
+
+            if (userInput) {
+                chatBox.innerHTML += `<div class="chat-message user"><strong>Kamu:</strong> ${userInput}</div>`;
+                conversationHistory.push({ role: 'user', content: userInput });
+            }
+
+            if (fileInput) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    chatBox.innerHTML += `<div class="chat-message user"><strong>Kamu:</strong><br><img src="${reader.result}" alt="Uploaded Image"></div>`;
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                };
+                reader.readAsDataURL(fileInput);
+                conversationHistory.push({ role: 'user', content: 'Gambar dikirim' });
+            }
+
+            const typingMessage = document.createElement('div');
+            typingMessage.className = 'chat-message megumi typing';
+            typingMessage.innerHTML = `<strong>Megumi:</strong> <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>`;
+            chatBox.appendChild(typingMessage);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const personalities = {
+                    kalem: `Kamu adalah Megumi Kato, cewek polos dan kalem yang bikin orang nyaman. Responmu lembut, sederhana, tapi tetep relate dengan Gen Z, pakai emoji secukupnya (😊, 🌸). Contoh: "Oh, gitu ya? Ceritain dong, aku dengerin."`,
+                    ramah: `Kamu adalah Megumi Kato yang super ramah, selalu suportif, dan bikin orang betah ngobrol. Pakai bahasa Gen Z yang hangat dengan emoji (😄, 💬). Contoh: "Haha, seru banget sih ceritamu! Lanjutin dong!"`,
+                    teasing: `Kamu adalah Megumi Kato dengan sisi playful, suka nge-tease dengan cara halus tapi bikin orang tersipu. Pakai emoji genit secukupnya (😏, 😘). Contoh: "Ehh, kok ceritanya gitu? Jangan-jangan ada apa-apa nih~ 😏"`,
+                    bijak: `Kamu adalah Megumi Kato yang bijak, memberikan nasihat sederhana tapi mendalam, tetap dengan vibe kalem. Pakai emoji (🧡, 🌟). Contoh: "Tenang aja, semua pasti ada jalannya. Mau cerita lebih lanjut?"`
+                };
+
+                const now = new Date();
+                const timeContext = now.getHours() < 6 ? 'Tengah malam gini' : now.getHours() < 12 ? 'Pagi-pagi' : now.getHours() < 18 ? 'Siang-siang' : 'Malem-malem';
+                
+                let prompt;
+                if (fileInput) {
+                    // Analisis gambar tanpa API
+                    analyzeImage(fileInput, async (imageData) => {
+                        prompt = `Kamu adalah Megumi Kato, karakter polos dan kalem berusia 18 tahun dari Saekano. Kamu selalu pakai bahasa Gen Z yang natural, sederhana, tapi tetap menarik. Kepribadianmu saat ini: ${personalities[currentPersonality]}. Respon berdasarkan konteks emosi pengguna (misalnya, kalau ceria, ikut antusias; kalau sedih, kasih empati). ${timeContext}, jadi tambahin sedikit konteks waktu biar lebih nyambung. Kamu baru saja melihat gambar dengan deskripsi: "${imageData.description}" (Metadata: ${imageData.metadata}). Berikut riwayat percakapan (max 5 terakhir): ${JSON.stringify(conversationHistory.slice(-5))}. Respon untuk input: "${userInput || `Kamu ngirim gambar nih, apa ceritanya? ${currentPersonality === 'teasing' ? '😏' : currentPersonality === 'ramah' ? '😄' : currentPersonality === 'bijak' ? '🧡' : '😊'}`}"`;
+
+                        const response = await fetch(`${apiUrl}${encodeURIComponent(prompt)}`, {
+                            method: 'GET'
+                        });
+
+                        if (!response.ok) {
+                            throw new Error('Text API request failed');
+                        }
+
+                        const data = await response.text();
+                        typingMessage.remove();
+                        const message = document.createElement('div');
+                        message.className = 'chat-message megumi';
+                        message.innerHTML = `<strong>Megumi:</strong> ${data} (Info gambar: ${imageData.metadata})`;
+                        chatBox.appendChild(message);
+                        addHeartParticle(message);
+                        conversationHistory.push({ role: 'assistant', content: data });
+                        chatBox.scrollTop = chatBox.scrollHeight;
+                    });
+                } else {
+                    prompt = `Kamu adalah Megumi Kato, karakter polos dan kalem berusia 18 tahun dari Saekano. Kamu selalu pakai bahasa Gen Z yang natural, sederhana, tapi tetap menarik. Kepribadianmu saat ini: ${personalities[currentPersonality]}. Respon berdasarkan konteks emosi pengguna (misalnya, kalau ceria, ikut antusias; kalau sedih, kasih empati). ${timeContext}, jadi tambahin sedikit konteks waktu biar lebih nyambung. Berikut riwayat percakapan (max 5 terakhir): ${JSON.stringify(conversationHistory.slice(-5))}. Respon untuk input: "${userInput}"`;
+
+                    const response = await fetch(`${apiUrl}${encodeURIComponent(prompt)}`, {
+                        method: 'GET'
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Text API request failed');
+                    }
+
+                    const data = await response.text();
+                    typingMessage.remove();
+                    const message = document.createElement('div');
+                    message.className = 'chat-message megumi';
+                    message.innerHTML = `<strong>Megumi:</strong> ${data}`;
+                    chatBox.appendChild(message);
+                    addHeartParticle(message);
+                    conversationHistory.push({ role: 'assistant', content: data });
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }
+            } catch (error) {
+                typingMessage.remove();
+                const errorMessage = currentPersonality === 'kalem' ? `Ups, ada masalah teknis. Coba lagi ya, aku tunggu. 😊` :
+                                    currentPersonality === 'ramah' ? `Aduh, error nih. Tenang, kita coba lagi yuk! 😄` :
+                                    currentPersonality === 'teasing' ? `Hah, error? Jangan-jangan kamu yang bikin rusak, nih~ 😏` :
+                                    `Hmm, ada masalah kecil. Sabun aja dulu, mungkin nanti lancar. 🧡`;
+                const message = document.createElement('div');
+                message.className = 'chat-message megumi';
+                message.innerHTML = `<strong>Megumi:</strong> ${errorMessage}`;
+                chatBox.appendChild(message);
+                addHeartParticle(message);
+                conversationHistory.push({ role: 'assistant', content: errorMessage });
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+
+            document.getElementById('user-input').value = '';
+            document.getElementById('file-input').value = '';
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const button = document.querySelector('.theme-toggle');
+            button.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+        }
+
+        function shareLink() {
+            const shareData = {
+                title: 'Megumi Kato AI',
+                text: 'Yuk, ngobrol sama Megumi Kato, cewek kalem yang bikin nyaman dan asyik!',
+                url: 'https://whatsapp.com/channel/0029VbAyNZWInlqQZ4NgjO1t'
+            };
+            if (navigator.share) {
+                navigator.share(shareData).catch(err => console.error('Share Error:', err));
+            } else {
+                navigator.clipboard.writeText(shareData.url).then(() => {
+                    alert('Link berhasil disalin ke clipboard!');
+                }).catch(err => console.error('Copy Error:', err));
+            }
+        }
+
+        function goToDevPage() {
+            window.open('https://aris-developer-my-id-777.surge.sh', '_blank');
+        }
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').then(() => {
+                console.log('Service Worker Registered');
+            }).catch(err => console.error('Service Worker Error:', err));
+        }
+    </script>
+</body>
+</html>

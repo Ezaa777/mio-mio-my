@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Website Builder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* --- CSS: Global Styles --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(180deg, #0A0A0B 0%, #1A1A1C 100%);
+            color: #E0E0E0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        /* --- CSS: Menu Button Component --- */
+        .menu-button {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            padding: 10px;
+            background: #2A2A2C;
+            border: 1px solid #3A3A3C;
+            border-radius: 8px;
+            color: #00F0FF;
+            font-size: 1rem;
+            cursor: pointer;
+            z-index: 1100;
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+
+        .menu-button:hover {
+            background: #3A3A3C;
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+        }
+
+        /* --- CSS: Sidebar Component --- */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -250px;
+            width: 250px;
+            height: 100%;
+            background: #1C1C1E;
+            border-right: 1px solid #3A3A3C;
+            padding: 20px;
+            z-index: 1000;
+            transition: left 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar .close-button {
+            padding: 8px 14px;
+            background: #2A2A2C;
+            border: 1px solid #3A3A3C;
+            border-radius: 8px;
+            color: #00F0FF;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background 0.3s;
+        }
+
+        .sidebar .close-button:hover {
+            background: #3A3A3C;
+        }
+
+        .sidebar h2 {
+            font-size: 1.2rem;
+            color: #00F0FF;
+            margin-bottom: 10px;
+        }
+
+        .sidebar .developer-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid #00F0FF;
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+            object-fit: cover;
+            margin-bottom: 10px;
+        }
+
+        .sidebar p {
+            font-size: 0.85rem;
+            color: #A0A0A0;
+            line-height: 1.4;
+            margin-bottom: 20px;
+        }
+
+        .sidebar .mio-button {
+            display: block;
+            padding: 10px 16px;
+            background: linear-gradient(90deg, #00F0FF 0%, #00B8D9 100%);
+            border: none;
+            border-radius: 8px;
+            color: #0A0A0B;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: transform 0.2s, box-shadow 0.3s;
+        }
+
+        .sidebar .mio-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 240, 255, 0.4);
+        }
+
+        .sidebar .device-info h3 {
+            font-size: 1.1rem;
+            color: #00F0FF;
+            margin-bottom: 8px;
+        }
+
+        .sidebar .device-info p {
+            font-size: 0.8rem;
+            color: #A0A0A0;
+            line-height: 1.4;
+        }
+
+        /* --- CSS: Container Component --- */
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: #1C1C1E;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            border: 1px solid #2A2A2C;
+            margin-top: 50px; /* Space for menu button */
+        }
+
+        /* --- CSS: Header Component --- */
+        .header {
+            padding: 20px;
+            background: linear-gradient(90deg, #2A2A2C 0%, #333335 100%);
+            text-align: center;
+            border-bottom: 1px solid #3A3A3C;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header .ai-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid #00F0FF;
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+            object-fit: cover;
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #00F0FF;
+            text-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+        }
+
+        /* --- CSS: AI Profile Component --- */
+        .ai-profile {
+            padding: 15px 20px;
+            background: #222224;
+            border-bottom: 1px solid #3A3A3C;
+            text-align: center;
+        }
+
+        .ai-profile h2 {
+            font-size: 1.2rem;
+            color: #00F0FF;
+            margin-bottom: 8px;
+        }
+
+        .ai-profile p {
+            font-size: 0.85rem;
+            color: #A0A0A0;
+            line-height: 1.4;
+        }
+
+        /* --- CSS: Input Section Component --- */
+        .input-section {
+            padding: 20px;
+        }
+
+        .input-section input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            background: #2A2A2C;
+            border: 1px solid #3A3A3C;
+            border-radius: 10px;
+            color: #E0E0E0;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .input-section input:focus {
+            border-color: #00F0FF;
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
+        }
+
+        .input-section input::placeholder {
+            color: #707070;
+        }
+
+        .input-section button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 12px;
+            background: linear-gradient(90deg, #00F0FF 0%, #00B8D9 100%);
+            border: none;
+            border-radius: 10px;
+            color: #0A0A0B;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+        }
+
+        .input-section button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 240, 255, 0.4);
+        }
+
+        /* --- CSS: Output Section Component --- */
+        .output-section {
+            padding: 20px;
+            position: relative;
+            min-height: 250px;
+        }
+
+        .output-section .button-group {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .output-section pre {
+            background: #141414;
+            padding: 16px;
+            border-radius: 10px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            color: #E0E0E0;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            border: 1px solid #2A2A2C;
+        }
+
+        .output-section .error {
+            color: #FF5555;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .output-section .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+
+        .output-section .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #00F0FF;
+            border-top: 4px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* --- CSS: Button Components (Copy and View) --- */
+        .copy-button, .view-button {
+            padding: 8px 14px;
+            background: #2A2A2C;
+            border: 1px solid #3A3A3C;
+            border-radius: 8px;
+            color: #00F0FF;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+
+        .copy-button:hover, .view-button:hover {
+            background: #3A3A3C;
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+        }
+
+        /* --- CSS: Modal Component --- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #1C1C1E;
+            border-radius: 12px;
+            padding: 20px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow: auto;
+            border: 2px solid #00F0FF;
+            box-shadow: 0 0 16px rgba(0, 240, 255, 0.4);
+            position: relative;
+        }
+
+        .modal-content iframe {
+            width: 100%;
+            height: 60vh;
+            border: none;
+            background: #fff;
+            border-radius: 8px;
+        }
+
+        .modal-content .close-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 8px 14px;
+            background: #2A2A2C;
+            border: 1px solid #3A3A3C;
+            border-radius: 8px;
+            color: #00F0FF;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .modal-content .close-button:hover {
+            background: #3A3A3C;
+        }
+
+        /* --- CSS: Animations --- */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* --- CSS: Mobile Optimization --- */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .menu-button {
+                top: 10px;
+                left: 10px;
+                padding: 8px;
+            }
+
+            .sidebar {
+                width: 200px;
+                left: -200px;
+            }
+
+            .sidebar .developer-avatar {
+                width: 50px;
+                height: 50px;
+            }
+
+            .sidebar .mio-button {
+                font-size: 0.85rem;
+                padding: 8px 12px;
+            }
+
+            .sidebar .device-info h3 {
+                font-size: 1rem;
+            }
+
+            .sidebar .device-info p {
+                font-size: 0.75rem;
+            }
+
+            .container {
+                margin-top: 45px;
+            }
+
+            .header {
+                flex-direction: row;
+                gap: 8px;
+            }
+
+            .header .ai-avatar {
+                width: 28px;
+                height: 28px;
+            }
+
+            .header h1 {
+                font-size: 1.4rem;
+            }
+
+            .ai-profile h2 {
+                font-size: 1.1rem;
+            }
+
+            .ai-profile p {
+                font-size: 0.8rem;
+            }
+
+            .input-section input[type="text"],
+            .input-section button {
+                font-size: 0.9rem;
+                padding: 12px;
+            }
+
+            .output-section pre {
+                font-size: 0.85rem;
+            }
+
+            .copy-button, .view-button {
+                font-size: 0.8rem;
+                padding: 6px 12px;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 15px;
+            }
+
+            .modal-content iframe {
+                height: 50vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- --- HTML: Menu Button Component --- -->
+    <button class="menu-button" onclick="toggleMenu()">&#9776; Menu</button>
+
+    <!-- --- HTML: Sidebar Component --- -->
+    <div class="sidebar" id="sidebar">
+        <button class="close-button" onclick="toggleMenu()">Close</button>
+        <h2>Developer Info</h2>
+        <img class="developer-avatar" src="https://files.catbox.moe/inwk1s.png" alt="ArisDev Avatar">
+        <p>ArisDev, pengembang web yang bersemangat yang menciptakan Pembuat Situs Web AI ini untuk menyederhanakan pembuatan situs web menggunakan teknologi AI.</p>
+        <h2>Ariscode Ai</h2>
+        <p>Saya Ariscode AI, asisten Anda untuk membangun situs web. Saya menghasilkan kode HTML, CSS, dan JavaScript yang lengkap dan fungsional berdasarkan deskripsi Anda.</p>
+        <a href="https://mio-mio-id-official.surge.sh" class="mio-button" target="_blank">Mio Mio</a>
+        <div class="device-info">
+            <h3>Device Information</h3>
+            <p id="deviceInfo">Loading device info...</p>
+            <p id="userId">User ID: Loading...</p>
+        </div>
+    </div>
+
+    <!-- --- HTML: Main Container --- -->
+    <div class="container">
+        <!-- --- HTML: Header Component --- -->
+        <div class="header">
+            <img class="ai-avatar" src="https://files.catbox.moe/wtgavm.jpg" alt="Ariscode Ai">
+            <h1>Ariscode Ai</h1>
+        </div>
+
+        <!-- --- HTML: AI Profile Component --- -->
+        <div class="ai-profile">
+            <h2>Deskripsi Ai Ariscode</h2>
+            <p>Saya Ariscode, asisten AI Anda untuk membangun situs web. Masukkan deskripsi, dan saya akan membuat kode HTML, CSS, dan JavaScript yang lengkap dan fungsional sesuai kebutuhan Anda.</p>
+        </div>
+
+        <!-- --- HTML: Input Section Component --- -->
+        <div class="input-section">
+            <input type="text" id="codePrompt" placeholder="contoh buat kan website untuk bisnes">
+            <button onclick="generateCode()">Generate Website</button>
+        </div>
+
+        <!-- --- HTML: Output Section Component --- -->
+        <div class="output-section">
+            <div class="button-group">
+                <button class="copy-button" onclick="copyCode()" style="display: none;">Copy Code</button>
+                <button class="view-button" onclick="viewWebsite()" style="display: none;">View Website</button>
+            </div>
+            <pre id="codeOutput"></pre>
+        </div>
+
+        <!-- --- HTML: Modal Component --- -->
+        <div class="modal" id="previewModal">
+            <div class="modal-content">
+                <button class="close-button" onclick="closeModal()">Close</button>
+                <iframe id="websitePreview"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- JS: API Configuration --- */
+        const TEXT_API_BASE = "https://text.pollinations.ai";
+
+        /* --- JS: State Management --- */
+        let generatedCode = "";
+
+        /* --- JS: Utility Component --- */
+        const Utils = {
+            handleError(error, outputElement, message = "Error") {
+                outputElement.innerHTML = `<span class="error">${message}: ${error.message}</span>`;
+            },
+            showLoading(outputElement) {
+                outputElement.innerHTML = `<div class="loading"><div class="spinner"></div></div>`;
+            },
+            displayOutput(text, outputElement) {
+                outputElement.innerHTML = text;
+            },
+            showButtons() {
+                document.querySelector(".copy-button").style.display = "block";
+                document.querySelector(".view-button").style.display = "block";
+            },
+            hideButtons() {
+                document.querySelector(".copy-button").style.display = "none";
+                document.querySelector(".view-button").style.display = "none";
+            },
+            isValidWebsiteCode(code) {
+                // Check for basic HTML structure and CSS/JS presence
+                return code.includes("<html") && code.includes("</html>") && (code.includes("<style") || code.includes("<script"));
+            },
+            generateUserId() {
+                // Generate UUID-like ID
+                return 'xxxx-xxxx-xxxx-xxxx'.replace(/[x]/g, () => 
+                    Math.floor(Math.random() * 16).toString(16)
+                );
+            },
+            getDeviceInfo() {
+                const ua = navigator.userAgent;
+                let browser = "Unknown";
+                let os = "Unknown";
+
+                // Browser detection
+                if (ua.includes("Chrome")) browser = "Chrome";
+                else if (ua.includes("Firefox")) browser = "Firefox";
+                else if (ua.includes("Safari")) browser = "Safari";
+                else if (ua.includes("Edge")) browser = "Edge";
+
+                // OS detection
+                if (ua.includes("Windows")) os = "Windows";
+                else if (ua.includes("Mac OS")) os = "Mac OS";
+                else if (ua.includes("Linux")) os = "Linux";
+                else if (ua.includes("Android")) os = "Android";
+                else if (ua.includes("iOS")) os = "iOS";
+
+                const resolution = `${window.screen.width}x${window.screen.height}`;
+                return `Browser: ${browser}, OS: ${os}, Resolution: ${resolution}`;
+            }
+        };
+
+        /* --- JS: Initialize Device Info and User ID --- */
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('deviceInfo').textContent = Utils.getDeviceInfo();
+            document.getElementById('userId').textContent = `User ID: ${Utils.generateUserId()}`;
+        });
+
+        /* --- JS: Menu Toggle Component --- */
+        function toggleMenu() {
+            const sidebar = document.getElementById("sidebar");
+            sidebar.classList.toggle("active");
+        }
+
+        /* --- JS: Code Generator Component --- */
+        async function generateCode() {
+            const prompt = document.getElementById("codePrompt").value;
+            const outputElement = document.getElementById("codeOutput");
+
+            if (!prompt) {
+                Utils.displayOutput('<span class="error">Silakan masukkan perintah yang terkait dengan situs web.</span>', outputElement);
+                Utils.hideButtons();
+                return;
+            }
+
+            // Detailed prompt for building web mode
+            const fullPrompt = `Generate complete, functional website code (HTML, CSS, JavaScript) for: ${prompt}. Include:
+            - A valid HTML5 structure with <!DOCTYPE html>.
+            - CSS (in <style> tags or external file) for responsive styling.
+            - JavaScript (in <script> tags or external file) for interactivity.
+            Ensure the code is error-free, responsive, and ready to use. Provide only the code, no explanations.`;
+            
+            Utils.showLoading(outputElement);
+            Utils.hideButtons();
+
+            try {
+                const response = await fetch(`${TEXT_API_BASE}/${encodeURIComponent(fullPrompt)}`, {
+                    headers: {
+                        'Accept': 'text/plain'
+                    }
+                });
+                if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+                generatedCode = await response.text();
+
+                // Validate the generated code
+                if (!Utils.isValidWebsiteCode(generatedCode)) {
+                    Utils.displayOutput('<span class="error">Generated code is incomplete or invalid. Try a more specific prompt (e.g., "Create a responsive HTML login page with CSS and JavaScript").</span>', outputElement);
+                    Utils.hideButtons();
+                    return;
+                }
+
+                Utils.displayOutput(generatedCode, outputElement);
+                Utils.showButtons();
+            } catch (error) {
+                Utils.handleError(error, outputElement, "Gagal membuat kode situs web");
+                Utils.hideButtons();
+            }
+        }
+
+        /* --- JS: Copy Code Component --- */
+        function copyCode() {
+            if (!generatedCode) return;
+            navigator.clipboard.writeText(generatedCode).then(() => {
+                const button = document.querySelector(".copy-button");
+                button.textContent = "Copied!";
+                setTimeout(() => {
+                    button.textContent = "Copy Code";
+                }, 2000);
+            }).catch(err => {
+                console.error("Failed to copy code:", err);
+                Utils.displayOutput('<span class="error">Failed to copy code to clipboard.</span>', document.getElementById("codeOutput"));
+            });
+        }
+
+        /* --- JS: View Website Component --- */
+        function viewWebsite() {
+            if (!generatedCode) return;
+            const modal = document.getElementById("previewModal");
+            const iframe = document.getElementById("websitePreview");
+            
+            // Create a blob URL for the generated code
+            const blob = new Blob([generatedCode], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            iframe.src = url;
+            
+            modal.style.display = "flex";
+            
+            // Clean up blob URL when modal is closed
+            modal.addEventListener('click', function handler() {
+                URL.revokeObjectURL(url);
+                modal.removeEventListener('click', handler);
+            }, { once: true });
+        }
+
+        /* --- JS: Modal Close Component --- */
+        function closeModal() {
+            const modal = document.getElementById("previewModal");
+            const iframe = document.getElementById("websitePreview");
+            modal.style.display = "none";
+            iframe.src = ""; // Clear iframe to free resources
+        }
+    </script>
+</body>
+</html>

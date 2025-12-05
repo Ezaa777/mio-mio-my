@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OnlineSIM - Layanan Nomor Telepon Virtual</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header & Navigation */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 25px;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+        
+        .auth-buttons button {
+            padding: 8px 15px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .login-btn {
+            background-color: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary) !important;
+            margin-right: 10px;
+        }
+        
+        .register-btn {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        /* Login Form */
+        .login-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .login-form {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .login-form h2 {
+            margin-bottom: 20px;
+            text-align: center;
+            color: var(--secondary);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #777;
+        }
+        
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            padding: 30px 0;
+        }
+        
+        .profile-section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        
+        .profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .profile-pic {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 20px;
+            border: 3px solid var(--primary);
+        }
+        
+        .profile-info h2 {
+            margin-bottom: 5px;
+            color: var(--secondary);
+        }
+        
+        .profile-info p {
+            color: #777;
+        }
+        
+        .upload-btn {
+            background-color: var(--light);
+            color: var(--dark);
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        .sim-section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .sim-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .sim-header h2 {
+            color: var(--secondary);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .sim-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .sim-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .sim-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .sim-number {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--secondary);
+        }
+        
+        .sim-country {
+            color: #777;
+            margin-bottom: 10px;
+        }
+        
+        .sim-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--success);
+        }
+        
+        .status-inactive {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--danger);
+        }
+        
+        /* Hero Section */
+        .hero {
+            padding: 80px 0;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary), #1a5276);
+            color: white;
+        }
+        
+        .hero h1 {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        
+        .hero p {
+            font-size: 18px;
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+        
+        .btn-hero {
+            background-color: white;
+            color: var(--primary);
+            padding: 12px 25px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        
+        .btn-hero:hover {
+            background-color: var(--light);
+            transform: translateY(-3px);
+        }
+        
+        /* Features Section */
+        .features {
+            padding: 80px 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+            color: var(--secondary);
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .feature-card {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .feature-icon {
+            font-size: 40px;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        
+        .feature-card h3 {
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--secondary);
+            color: white;
+            padding: 40px 0 20px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-column h3 {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-column a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-column a:hover {
+            color: white;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 14px;
+            color: #aaa;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                padding: 15px 0;
+            }
+            
+            .nav-links {
+                margin: 15px 0;
+            }
+            
+            .nav-links li {
+                margin: 0 10px;
+            }
+            
+            .auth-buttons {
+                margin-top: 10px;
+            }
+            
+            .hero h1 {
+                font-size: 28px;
+            }
+            
+            .hero p {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header & Navigation -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <div class="logo">OnlineSIM</div>
+                <ul class="nav-links">
+                    <li><a href="#home">Beranda</a></li>
+                    <li><a href="#features">Fitur</a></li>
+                    <li><a href="#pricing">Harga</a></li>
+                    <li><a href="#contact">Kontak</a></li>
+                </ul>
+                <div class="auth-buttons">
+                    <button class="login-btn" id="showLogin">Masuk</button>
+                    <button class="register-btn" id="showRegister">Daftar</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Login Form -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-form">
+            <button class="close-btn" id="closeLogin">&times;</button>
+            <h2 id="loginTitle">Masuk ke Akun Anda</h2>
+            <form id="authForm">
+                <div class="form-group">
+                    <label for="username">Nama Pengguna</label>
+                    <input type="text" id="username" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Kata Sandi</label>
+                    <input type="password" id="password" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary" id="authButton">Masuk</button>
+            </form>
+            <p id="authSwitch" style="text-align: center; margin-top: 15px;">
+                Belum punya akun? <a href="#" id="switchToRegister">Daftar di sini</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <h1>Nomor Telepon Virtual untuk Verifikasi</h1>
+            <p>Dapatkan nomor telepon sementara dari berbagai negara untuk verifikasi akun, menerima SMS, dan menjaga privasi Anda.</p>
+            <a href="#" class="btn-hero" id="getStartedBtn">Mulai Sekarang</a>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2 class="section-title">Mengapa Memilih OnlineSIM?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3>Nomor dari Berbagai Negara</h3>
+                    <p>Akses nomor telepon virtual dari lebih dari 30 negara berbeda untuk berbagai kebutuhan verifikasi.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Privasi Terjaga</h3>
+                    <p>Jaga privasi nomor pribadi Anda dengan menggunakan nomor virtual untuk verifikasi online.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Instan & Mudah</h3>
+                    <p>Dapatkan nomor telepon virtual dalam hitungan detik tanpa proses yang rumit.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard (Visible after login) -->
+    <section class="dashboard container" id="dashboard">
+        <div class="profile-section">
+            <div class="profile-header">
+                <img src="" alt="Foto Profil" class="profile-pic" id="profilePic">
+                <div class="profile-info">
+                    <h2 id="profileName">Nama Pengguna</h2>
+                    <p id="profileEmail">email@example.com</p>
+                    <label for="uploadPhoto" class="upload-btn">Ubah Foto Profil</label>
+                    <input type="file" id="uploadPhoto" accept="image/*" style="display: none;">
+                </div>
+            </div>
+        </div>
+
+        <div class="sim-section">
+            <div class="sim-header">
+                <h2>Nomor SIM Virtual Saya</h2>
+                <button class="btn btn-success" id="addNumberBtn">Tambah Nomor Baru</button>
+            </div>
+            <div class="sim-list" id="simList">
+                <!-- SIM cards will be dynamically added here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>OnlineSIM</h3>
+                    <p>Layanan nomor telepon virtual terpercaya untuk verifikasi akun dan menjaga privasi online Anda.</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Tautan Cepat</h3>
+                    <ul>
+                        <li><a href="#home">Beranda</a></li>
+                        <li><a href="#features">Fitur</a></li>
+                        <li><a href="#pricing">Harga</a></li>
+                        <li><a href="#contact">Kontak</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Dukungan</h3>
+                    <ul>
+                        <li><a href="#">Bantuan</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Kebijakan Privasi</a></li>
+                        <li><a href="#">Syarat & Ketentuan</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Kontak</h3>
+                    <ul>
+                        <li>Email: support@onlinesim.io</li>
+                        <li>Telepon: +1 (123) 456-7890</li>
+                        <li>Alamat: Jl. Contoh No. 123, Jakarta</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2023 OnlineSIM. Semua hak dilindungi.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const showLoginBtn = document.getElementById('showLogin');
+        const showRegisterBtn = document.getElementById('showRegister');
+        const closeLoginBtn = document.getElementById('closeLogin');
+        const loginContainer = document.getElementById('loginContainer');
+        const authForm = document.getElementById('authForm');
+        const authButton = document.getElementById('authButton');
+        const loginTitle = document.getElementById('loginTitle');
+        const authSwitch = document.getElementById('authSwitch');
+        const switchToRegister = document.getElementById('switchToRegister');
+        const getStartedBtn = document.getElementById('getStartedBtn');
+        const dashboard = document.getElementById('dashboard');
+        const profileName = document.getElementById('profileName');
+        const profileEmail = document.getElementById('profileEmail');
+        const profilePic = document.getElementById('profilePic');
+        const uploadPhoto = document.getElementById('uploadPhoto');
+        const addNumberBtn = document.getElementById('addNumberBtn');
+        const simList = document.getElementById('simList');
+
+        // State
+        let isLoginMode = true;
+        let currentUser = null;
+        let virtualNumbers = [];
+
+        // Event Listeners
+        showLoginBtn.addEventListener('click', () => {
+            showAuthForm(true);
+        });
+
+        showRegisterBtn.addEventListener('click', () => {
+            showAuthForm(false);
+        });
+
+        closeLoginBtn.addEventListener('click', () => {
+            loginContainer.style.display = 'none';
+        });
+
+        switchToRegister.addEventListener('click', (e) => {
+            e.preventDefault();
+            showAuthForm(!isLoginMode);
+        });
+
+        authForm.addEventListener('submit', handleAuth);
+        getStartedBtn.addEventListener('click', () => {
+            showAuthForm(true);
+        });
+        uploadPhoto.addEventListener('change', handlePhotoUpload);
+        addNumberBtn.addEventListener('click', addVirtualNumber);
+
+        // Functions
+        function showAuthForm(login) {
+            isLoginMode = login;
+            loginContainer.style.display = 'flex';
+            
+            if (login) {
+                loginTitle.textContent = 'Masuk ke Akun Anda';
+                authButton.textContent = 'Masuk';
+                authSwitch.innerHTML = 'Belum punya akun? <a href="#" id="switchToRegister">Daftar di sini</a>';
+            } else {
+                loginTitle.textContent = 'Buat Akun Baru';
+                authButton.textContent = 'Daftar';
+                authSwitch.innerHTML = 'Sudah punya akun? <a href="#" id="switchToRegister">Masuk di sini</a>';
+            }
+            
+            // Reattach event listener for the switch link
+            document.getElementById('switchToRegister').addEventListener('click', (e) => {
+                e.preventDefault();
+                showAuthForm(!isLoginMode);
+            });
+        }
+
+        function handleAuth(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (isLoginMode) {
+                // Login logic
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const user = users.find(u => u.username === username && u.password === password);
+                
+                if (user) {
+                    currentUser = user;
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    loginContainer.style.display = 'none';
+                    showDashboard();
+                    loadUserData();
+                } else {
+                    alert('Nama pengguna atau kata sandi salah!');
+                }
+            } else {
+                // Register logic
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                
+                if (users.find(u => u.username === username)) {
+                    alert('Nama pengguna sudah digunakan!');
+                    return;
+                }
+                
+                const newUser = {
+                    username,
+                    password,
+                    email: `${username}@example.com`,
+                    profilePic: ''
+                };
+                
+                users.push(newUser);
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                alert('Akun berhasil dibuat! Silakan masuk.');
+                showAuthForm(true);
+            }
+        }
+
+        function showDashboard() {
+            dashboard.style.display = 'block';
+            document.querySelector('.hero').style.display = 'none';
+            document.querySelector('.features').style.display = 'none';
+            document.querySelector('footer').style.display = 'block';
+        }
+
+        function loadUserData() {
+            if (!currentUser) {
+                const storedUser = localStorage.getItem('currentUser');
+                if (storedUser) {
+                    currentUser = JSON.parse(storedUser);
+                } else {
+                    return;
+                }
+            }
+            
+            profileName.textContent = currentUser.username;
+            profileEmail.textContent = currentUser.email || `${currentUser.username}@example.com`;
+            
+            if (currentUser.profilePic) {
+                profilePic.src = currentUser.profilePic;
+            } else {
+                profilePic.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iNDAiIGN5PSI0MCIgcj0iNDAiIGZpbGw9IiMzNDk4ZGIiLz4KPHBhdGggZD0iTTQwIDQwQzQ0LjQxODMgNDAgNDggMzYuNDE4MyA0OCAzMkM0OCAyNy41ODE3IDQ0LjQxODMgMjQgNDAgMjRDMzUuNTgxNyAyNCAzMiAyNy41ODE3IDMyIDMyQzMyIDM2LjQxODMgMzUuNTgxNyA0MCA0MCA0MFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik00MCA0NEMzMS4xNjM0IDQ0IDIzLjUyMTUgNTAuMTQ4NyAyMS40MjQ1IDU4LjU3ODZDMjEuMTQ3OCA1OS43NzYzIDIyLjE1MjYgNjAgMjMuMzk3OSA2MEg1Ni42MDIxQzU3Ljg0NzQgNjAgNTguODUyMiA1OS43NzYzIDU4LjU3NTUgNTguNTc4NkM1Ni40Nzg1IDUwLjE0ODcgNDguODM2NiA0NCA0MCA0NFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo=';
+            }
+            
+            // Load virtual numbers
+            const storedNumbers = localStorage.getItem(`virtualNumbers_${currentUser.username}`);
+            if (storedNumbers) {
+                virtualNumbers = JSON.parse(storedNumbers);
+                renderVirtualNumbers();
+            }
+        }
+
+        function handlePhotoUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const imageData = event.target.result;
+                    profilePic.src = imageData;
+                    
+                    // Update user data
+                    currentUser.profilePic = imageData;
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    
+                    // Update in users array
+                    const users = JSON.parse(localStorage.getItem('users') || '[]');
+                    const userIndex = users.findIndex(u => u.username === currentUser.username);
+                    if (userIndex !== -1) {
+                        users[userIndex].profilePic = imageData;
+                        localStorage.setItem('users', JSON.stringify(users));
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function addVirtualNumber() {
+            const countries = ['USA', 'UK', 'Canada', 'Australia', 'Germany', 'France', 'Indonesia'];
+            const country = countries[Math.floor(Math.random() * countries.length)];
+            
+            // Generate random phone number
+            let number = '+';
+            if (country === 'USA' || country === 'Canada') number += '1';
+            else if (country === 'UK') number += '44';
+            else if (country === 'Australia') number += '61';
+            else if (country === 'Germany') number += '49';
+            else if (country === 'France') number += '33';
+            else number += '62'; // Indonesia
+            
+            number += ' ';
+            for (let i = 0; i < 10; i++) {
+                number += Math.floor(Math.random() * 10);
+                if (i === 2 || i === 5) number += ' ';
+            }
+            
+            const newNumber = {
+                id: Date.now(),
+                number,
+                country,
+                status: 'active',
+                created: new Date().toLocaleDateString('id-ID')
+            };
+            
+            virtualNumbers.push(newNumber);
+            localStorage.setItem(`virtualNumbers_${currentUser.username}`, JSON.stringify(virtualNumbers));
+            renderVirtualNumbers();
+        }
+
+        function renderVirtualNumbers() {
+            simList.innerHTML = '';
+            
+            if (virtualNumbers.length === 0) {
+                simList.innerHTML = '<p>Anda belum memiliki nomor virtual. Klik "Tambah Nomor Baru" untuk memulai.</p>';
+                return;
+            }
+            
+            virtualNumbers.forEach(sim => {
+                const simCard = document.createElement('div');
+                simCard.className = 'sim-card';
+                simCard.innerHTML = `
+                    <div class="sim-number">${sim.number}</div>
+                    <div class="sim-country">${sim.country}</div>
+                    <div class="sim-status ${sim.status === 'active' ? 'status-active' : 'status-inactive'}">${sim.status === 'active' ? 'Aktif' : 'Tidak Aktif'}</div>
+                    <p style="margin-top: 10px; font-size: 14px; color: #777;">Dibuat: ${sim.created}</p>
+                `;
+                simList.appendChild(simCard);
+            });
+        }
+
+        // Check if user is already logged in
+        window.addEventListener('DOMContentLoaded', () => {
+            const storedUser = localStorage.getItem('currentUser');
+            if (storedUser) {
+                currentUser = JSON.parse(storedUser);
+                showDashboard();
+                loadUserData();
+            }
+        });
+    </script>
+</body>
+</html>

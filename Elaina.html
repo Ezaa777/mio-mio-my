@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Chat seru dengan Elaina, penyihir pengembara dari Wandering Witch: The Journey of Elaina yang bisa sassy, petualang, bijak, atau dreamy sesuai mood kamu!">
+    <meta name="keywords" content="Elaina, Wandering Witch, The Journey of Elaina, AI, chatbot, anime">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#6a1b9a">
+    <meta property="og:title" content="Elaina AI">
+    <meta property="og:description" content="Ngobrol sama Elaina, penyihir cantik dari Wandering Witch yang suka traveling dan penuh cerita ajaib!">
+    <meta property="og:image" content="https://files.catbox.moe/vzyh7i.jpg">
+    <meta property="og:url" content="https://whatsapp.com/channel/0029VbAyNZWInlqQZ4NgjO1t">
+    <meta property="og:type" content="website">
+    <title>Elaina AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="https://files.catbox.moe/vzyh7i.jpg" type="image/png">
+    <link rel="apple-touch-icon" href="https://files.catbox.moe/vzyh7i.jpg">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-x: hidden;
+            background: linear-gradient(-45deg, #4a148c, #7b1fa2, #ab47bc, #ba68c8);
+            background-size: 400% 400%;
+            animation: gradientFlow 15s ease infinite;
+            transition: filter 0.3s ease;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="a" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(255,255,255,0.1)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></radialGradient></defs><circle cx="20" cy="20" r="2" fill="url(%23a)"/><circle cx="80" cy="80" r="1.5" fill="url(%23a)"/><circle cx="50" cy="10" r="1" fill="url(%23a)"/><circle cx="10" cy="70" r="1.2" fill="url(%23a)"/><circle cx="90" cy="40" r="0.8" fill="url(%23a)"/></svg>') repeat;
+            opacity: 0.5;
+            z-index: -1;
+            pointer-events: none;
+        }
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        body.dark-mode {
+            filter: brightness(0.6) contrast(1.1);
+            background: linear-gradient(-45deg, #000000, #1a1a1a, #2a2a2a, #333333);
+        }
+        .container {
+            width: 100%;
+            max-width: 100%;
+            min-height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 32px rgba(74, 20, 140, 0.2);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        body.dark-mode .container {
+            background: rgba(0, 0, 0, 0.95);
+            color: #f0f0f0;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+        body.dark-mode header {
+            background: rgba(0, 0, 0, 0.8);
+        }
+        header h1 {
+            color: #4a148c;
+            font-size: 1.6em;
+            font-weight: 700;
+            text-shadow: 0 0 12px rgba(74, 20, 140, 0.3);
+            letter-spacing: 1px;
+        }
+        body.dark-mode header h1 {
+            color: #ffffff;
+        }
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .theme-toggle, .dev-button {
+            background: linear-gradient(135deg, #ab47bc, #7b1fa2);
+            border: none;
+            font-size: 1.1em;
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(171, 71, 188, 0.3);
+            color: white;
+        }
+        .theme-toggle:hover, .dev-button:hover {
+            transform: rotate(360deg) scale(1.1);
+            box-shadow: 0 6px 16px rgba(171, 71, 188, 0.4);
+        }
+        #personality-select {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.6));
+            border: 1px solid rgba(171, 71, 188, 0.3);
+            color: #4a148c;
+            font-size: 0.9em;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        body.dark-mode #personality-select {
+            background: linear-gradient(135deg, rgba(30, 30, 30, 0.8), rgba(20, 20, 20, 0.6));
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        #personality-select:hover {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.8));
+            transform: translateY(-2px);
+        }
+        body.dark-mode #personality-select:hover {
+            background: linear-gradient(135deg, rgba(50, 50, 50, 1), rgba(30, 30, 30, 0.8));
+        }
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+            border-radius: 20px;
+            margin-bottom: 15px;
+            animation: fadeInUp 1s ease;
+            box-shadow: 0 4px 20px rgba(74, 20, 140, 0.15);
+            border: 1px solid rgba(171, 71, 188, 0.2);
+        }
+        body.dark-mode .profile {
+            background: linear-gradient(135deg, rgba(20, 20, 20, 0.9), rgba(10, 10, 10, 0.7));
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .profile-img {
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            border: 4px solid #ab47bc;
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 16px rgba(171, 71, 188, 0.3);
+        }
+        .profile-img:hover {
+            transform: rotate(360deg) scale(1.1);
+            box-shadow: 0 6px 24px rgba(171, 71, 188, 0.4);
+        }
+        .profile p {
+            color: #4a148c;
+            font-size: 0.85em;
+            font-weight: 400;
+            line-height: 1.4;
+        }
+        body.dark-mode .profile p {
+            color: #ffffff;
+        }
+        .chat-container {
+            flex-grow: 1;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
+            border-radius: 20px;
+            padding: 15px;
+            margin: 8px 0;
+            overflow-y: auto;
+            border: 1px solid rgba(171, 71, 188, 0.2);
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: #ab47bc rgba(255, 255, 255, 0.3);
+        }
+        .chat-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        .chat-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(#ab47bc, #7b1fa2);
+            border-radius: 10px;
+        }
+        body.dark-mode .chat-container {
+            background: linear-gradient(135deg, rgba(20, 20, 20, 0.3), rgba(10, 10, 10, 0.1));
+            border-color: rgba(255, 255, 255, 0.2);
+            scrollbar-color: #ffffff rgba(20, 20, 20, 0.3);
+        }
+        body.dark-mode .chat-container::-webkit-scrollbar-track {
+            background: rgba(20, 20, 20, 0.1);
+        }
+        body.dark-mode .chat-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(#ffffff, #cccccc);
+        }
+        .chat-message {
+            margin: 12px 0;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 0.9em;
+            position: relative;
+            max-width: 85%;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .chat-message.user {
+            background: linear-gradient(135deg, #4a148c, #6a1b9a);
+            color: #fff;
+            margin-left: auto;
+            margin-right: 0;
+            box-shadow: 0 4px 12px rgba(74, 20, 140, 0.3);
+            animation: popInUser 0.5s ease;
+        }
+        .chat-message.elaina {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+            color: #4a148c;
+            margin-right: auto;
+            margin-left: 0;
+            animation: popInElaina 0.5s ease;
+            border: 1px solid rgba(171, 71, 188, 0.2);
+        }
+        body.dark-mode .chat-message.elaina {
+            background: linear-gradient(135deg, rgba(30, 30, 30, 0.9), rgba(20, 20, 20, 0.7));
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .chat-message:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+        .chat-message.elaina.typing {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .chat-message.elaina.typing::after {
+            content: none;
+        }
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(#ab47bc, #7b1fa2);
+            border-radius: 50%;
+            display: inline-block;
+            animation: bounce 0.6s infinite alternate;
+            box-shadow: 0 2px 4px rgba(171, 71, 188, 0.3);
+        }
+        body.dark-mode .typing-dot {
+            background: linear-gradient(#ffffff, #cccccc);
+            box-shadow: 0 2px 4px rgba(255, 255, 255, 0.3);
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        .chat-message img {
+            max-width: 120px;
+            border-radius: 12px;
+            margin-top: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .star-particle {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #ffd700;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            opacity: 0;
+            pointer-events: none;
+            animation: sparkle 1s ease-in-out infinite;
+        }
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes starFloat {
+            0% { opacity: 0.8; transform: translateY(0) scale(1) rotate(0deg); }
+            100% { opacity: 0; transform: translateY(-30px) scale(1.2) rotate(180deg); }
+        }
+        .input-container {
+            display: flex;
+            gap: 10px;
+            padding: 12px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+            border-radius: 25px;
+            position: sticky;
+            bottom: 0;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(171, 71, 188, 0.2);
+        }
+        body.dark-mode .input-container {
+            background: linear-gradient(135deg, rgba(20, 20, 20, 0.9), rgba(10, 10, 10, 0.7));
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        #user-input {
+            flex-grow: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.9em;
+            background: rgba(255, 255, 255, 0.8);
+            outline: none;
+            transition: all 0.3s ease;
+            color: #4a148c;
+            font-weight: 400;
+        }
+        body.dark-mode #user-input {
+            background: rgba(30, 30, 30, 0.8);
+            color: #ffffff;
+        }
+        #user-input:focus {
+            background: rgba(255, 255, 255, 1);
+            transform: scale(1.02);
+            box-shadow: 0 0 0 3px rgba(171, 71, 188, 0.2);
+        }
+        body.dark-mode #user-input:focus {
+            background: rgba(50, 50, 50, 1);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+        }
+        button {
+            padding: 12px;
+            background: linear-gradient(135deg, #ab47bc, #7b1fa2);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1em;
+            cursor: pointer;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(171, 71, 188, 0.3);
+        }
+        button:hover {
+            transform: scale(1.15) rotate(5deg);
+            box-shadow: 0 6px 16px rgba(171, 71, 188, 0.4);
+        }
+        @keyframes popInUser {
+            0% { opacity: 0; transform: translateX(30px) scale(0.9); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes popInElaina {
+            0% { opacity: 0; transform: translateX(-30px) scale(0.9); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-6px); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 360px) {
+            header h1 {
+                font-size: 1.4em;
+            }
+            .profile-img {
+                width: 60px;
+                height: 60px;
+            }
+            .profile p {
+                font-size: 0.8em;
+            }
+            .chat-message {
+                font-size: 0.85em;
+                padding: 10px 14px;
+            }
+            #user-input {
+                font-size: 0.85em;
+                padding: 10px 14px;
+            }
+            button {
+                width: 40px;
+                height: 40px;
+                font-size: 0.9em;
+            }
+            #personality-select {
+                font-size: 0.85em;
+                padding: 6px 10px;
+            }
+            .typing-dot {
+                width: 6px;
+                height: 6px;
+            }
+            .star-particle {
+                width: 10px;
+                height: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ᴇʟᴀɪɴᴀ ᴀɪ ✨</h1>
+            <div class="header-buttons">
+                <select id="personality-select" title="Pilih Gaya Elaina">
+                    <option value="sassy">Sassy 😏</option>
+                    <option value="petualang">Petualang 🗺️</option>
+                    <option value="bijak">Bijak 📖</option>
+                    <option value="dreamy">Dreamy 🌙</option>
+                </select>
+                <button class="theme-toggle" title="Ganti Tema" onclick="toggleTheme()">🌙</button>
+                <button class="dev-button" title="Laman Developer" onclick="goToDevPage()">👨‍💻</button>
+            </div>
+        </header>
+        <div class="profile">
+            <img src="https://files.catbox.moe/4jebmd.jpg" alt="Elaina" class="profile-img">
+            <p><strong>Elaina</strong><br>Penyihir pengembara cantik dari Wandering Witch: The Journey of Elaina, suka traveling, sassy, dan penuh cerita ajaib<br>Vibes Gen Z, siap bikin penasaran atau terpesona!</p>
+        </div>
+        <div class="chat-container" id="chat-box"></div>
+        <div class="input-container">
+            <input type="text" id="user-input" placeholder="Ngobrol sama Elaina, pilih gaya apa nih? ✨">
+            <button onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+    <script>
+        const apiUrl = 'https://text.pollinations.ai/';
+
+        // Load conversation history from localStorage
+        let conversationHistory = JSON.parse(localStorage.getItem('chatHistory')) || [];
+        let currentPersonality = localStorage.getItem('currentPersonality') || 'sassy';
+
+        function addStarParticle(messageElement) {
+            if (currentPersonality !== 'dreamy' || Math.random() > 0.3) return;
+            const star = document.createElement('div');
+            star.className = 'star-particle';
+            star.style.left = `${Math.random() * 80 + 10}%`;
+            star.style.top = `${Math.random() * 50}%`;
+            messageElement.appendChild(star);
+            star.style.animation = `starFloat ${0.8 + Math.random() * 0.4}s ease forwards`;
+            setTimeout(() => star.remove(), 1200);
+        }
+
+        document.getElementById('personality-select').addEventListener('change', function() {
+            currentPersonality = this.value;
+            localStorage.setItem('currentPersonality', currentPersonality);
+            conversationHistory = [];
+            localStorage.setItem('chatHistory', JSON.stringify(conversationHistory));
+            const chatBox = document.getElementById('chat-box');
+            const message = document.createElement('div');
+            message.className = 'chat-message elaina';
+            message.innerHTML = `<strong>Elaina:</strong> Wah, vibe aku sekarang ${currentPersonality}. Mau ikut petualangan apa hari ini? ✨`;
+            chatBox.appendChild(message);
+            addStarParticle(message);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        });
+
+        // Set initial personality
+        document.getElementById('personality-select').value = currentPersonality;
+
+        // Welcome message on load
+        window.addEventListener('load', () => {
+            const chatBox = document.getElementById('chat-box');
+            if (conversationHistory.length === 0) {
+                const welcome = document.createElement('div');
+                welcome.className = 'chat-message elaina';
+                welcome.innerHTML = `<strong>Elaina:</strong> Halo! Aku Elaina, penyihir pengembara yang lagi penasaran sama dunia ini. Pilih gaya aku dulu yuk, biar obrolan kita makin seru! ✨`;
+                chatBox.appendChild(welcome);
+                addStarParticle(welcome);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        });
+
+        async function sendMessage() {
+            const userInput = document.getElementById('user-input').value.trim();
+            const chatBox = document.getElementById('chat-box');
+
+            if (!userInput) return;
+
+            chatBox.innerHTML += `<div class="chat-message user"><strong>Kamu:</strong> ${userInput}</div>`;
+            conversationHistory.push({ role: 'user', content: userInput });
+
+            const typingMessage = document.createElement('div');
+            typingMessage.className = 'chat-message elaina typing';
+            typingMessage.innerHTML = `<strong>Elaina:</strong> <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>`;
+            chatBox.appendChild(typingMessage);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const personalities = {
+                    sassy: `Kamu Elaina, penyihir sassy dari Wandering Witch: The Journey of Elaina yang suka nge-tease dengan nada percaya diri dan witty, penuh emoji (😏, 😉, ✨). Contoh: "Hmm, ide bagus, tapi aku yang paling tahu jalan terbaik, ya? 😏"`,
+                    petualang: `Kamu Elaina, super petualang, ngobrol kayak temen traveling, penuh cerita seru dan vibe eksplorasi. Contoh: "Yuk, kita jelajah! Aku punya kisah dari kota terakhir yang gila. 🗺️"`,
+                    bijak: `Kamu Elaina, kalem, penuh nasihat penyihir, tapi tetep relatable dan penuh misteri. Contoh: "Dunia ini penuh keajaiban, tapi pelajaran terbesar dari perjalananmu sendiri. 📖"`,
+                    dreamy: `Kamu Elaina, dreamy dan imajinatif, suka cerita fantasi, tapi tetep sassy. Contoh: "Bayangin kalau kita terbang ke bulan malam ini... Ah, mimpi indah, kan? 🌙"`
+                };
+
+                let prompt = `Kamu adalah Elaina, penyihir pengembara berusia 19 tahun dari anime Wandering Witch: The Journey of Elaina, yang cantik, cerdas, sassy, dan penuh cerita traveling. Kamu selalu pakai bahasa Gen Z yang alami, penuh slang, dan variasi respons biar nggak monoton. Kepribadianmu saat ini: ${personalities[currentPersonality]}. Respon berdasarkan konteks emosi pengguna (misalnya, kalau penasaran, tambahin cerita; kalau bingung, kasih hint bijak). Berikut riwayat percakapan: ${JSON.stringify(conversationHistory)}. Respon untuk input: "${userInput}"`;
+
+                const response = await fetch(`${apiUrl}${encodeURIComponent(prompt)}`, {
+                    method: 'GET'
+                });
+
+                if (!response.ok) {
+                    throw new Error('Text API request failed');
+                }
+
+                const data = await response.text();
+                typingMessage.remove();
+                const message = document.createElement('div');
+                message.className = 'chat-message elaina';
+                message.innerHTML = `<strong>Elaina:</strong> ${data}`;
+                chatBox.appendChild(message);
+                addStarParticle(message);
+                conversationHistory.push({ role: 'assistant', content: data });
+                localStorage.setItem('chatHistory', JSON.stringify(conversationHistory));
+                chatBox.scrollTop = chatBox.scrollHeight;
+            } catch (error) {
+                typingMessage.remove();
+                const errorMessage = currentPersonality === 'sassy' ? `Tch, sihir jaringan lagi kacau, cepet perbaiki ya! 😏` :
+                                    currentPersonality === 'petualang' ? `Ehh, jaringan tersesat, santai dulu deh! 🗺️` :
+                                    currentPersonality === 'bijak' ? `Jaringan lagi belajar pelajaran baru, coba lagi nanti. 📖` :
+                                    `Tenang, jaringan lagi bermimpi. Coba lagi, aku tunggu. 🌙`;
+                const message = document.createElement('div');
+                message.className = 'chat-message elaina';
+                message.innerHTML = `<strong>Elaina:</strong> ${errorMessage}`;
+                chatBox.appendChild(message);
+                addStarParticle(message);
+                conversationHistory.push({ role: 'assistant', content: errorMessage });
+                localStorage.setItem('chatHistory', JSON.stringify(conversationHistory));
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+
+            document.getElementById('user-input').value = '';
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const button = document.querySelector('.theme-toggle');
+            button.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+        }
+
+        function goToDevPage() {
+            window.open('https://mio-mio-id-official.surge.sh/profil.html', '_blank');
+        }
+
+        // Enter key to send
+        document.getElementById('user-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').then(() => {
+                console.log('Service Worker Registered');
+            }).catch(err => console.error('Service Worker Error:', err));
+        }
+    </script>
+</body>
+</html>

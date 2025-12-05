@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Ngobrol seru dengan Anime-chan, karakter anime modern yang adaptif, kalem, dan full of personality – siap nemenin hari kamu!">
+    <meta name="keywords" content="Anime AI, chatbot, anime girl, modern chat, Gen Z">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#3b82f6">
+    <meta property="og:title" content="Anime-chan AI Chat">
+    <meta property="og:description" content="Chat dengan Anime-chan, cewek anime yang modern, fun, dan selalu relate!">
+    <meta property="og:image" content="https://image.pollinations.ai/prompt/cute%20anime%20girl%20profile%20icon?width=512&height=512&nologo=true">
+    <meta property="og:url" content="https://your-domain.com/anime-chat">
+    <meta property="og:type" content="website">
+    <title>Anime-chan AI Chat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(-45deg, #3b82f6, #8b5cf6, #06b6d4, #10b981);
+            --bg-size: 400% 400%;
+            --primary: #3b82f6;
+            --secondary: #8b5cf6;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --bg-card: rgba(255, 255, 255, 0.95);
+            --border: rgba(255, 255, 255, 0.3);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --reaction-sad: #ef4444;
+            --reaction-angry: #dc2626;
+            --reaction-happy: #10b981;
+            --reaction-sleep: #a78bfa;
+            --reaction-love: #ec4899;
+            --reaction-surprised: #f59e0b;
+            --reaction-laugh: #f97316;
+            --reaction-thinking: #f59e0b;
+        }
+
+        [data-theme="dark"] {
+            --bg-gradient: linear-gradient(-45deg, #1e293b, #334155, #475569, #64748b);
+            --bg-size: 400% 400%;
+            --primary: #60a5fa;
+            --secondary: #a78bfa;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --bg-card: rgba(30, 41, 59, 0.95);
+            --border: rgba(100, 116, 139, 0.3);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-x: hidden;
+            background: var(--bg-gradient);
+            background-size: var(--bg-size);
+            animation: gradientFlow 15s ease infinite;
+            transition: var(--transition);
+            color: var(--text-primary);
+        }
+
+        @keyframes gradientFlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 393px;
+            min-height: 100vh;
+            background: var(--bg-card);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(20px);
+            border-radius: 0;
+            overflow: hidden;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            background: inherit;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        header h1 {
+            font-size: 1.4em;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        #personality-select, .theme-toggle, .share-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-size: 0.9em;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        #personality-select {
+            min-width: 100px;
+        }
+
+        .theme-toggle, .share-button {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        #personality-select:hover, .theme-toggle:hover, .share-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .time-display {
+            display: none;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            margin-bottom: 12px;
+            animation: fadeInUp 0.6s ease;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .profile:hover {
+            transform: translateY(-2px);
+        }
+
+        .profile-img {
+            border-radius: 50%;
+            width: 64px;
+            height: 64px;
+            border: 2px solid var(--primary);
+            transition: var(--transition);
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+            object-fit: cover;
+        }
+
+        .profile-img:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        /* Reaksi animasi */
+        .profile-img.reaction-sad {
+            border-color: var(--reaction-sad);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .profile-img.reaction-angry {
+            border-color: var(--reaction-angry);
+            box-shadow: 0 0 20px rgba(220, 38, 38, 0.4);
+            animation: angryShake 0.8s ease-in-out;
+        }
+
+        .profile-img.reaction-sleep {
+            border-color: var(--reaction-sleep);
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.3);
+            animation: sleepy 2s ease-in-out infinite;
+        }
+
+        .profile-img.reaction-happy {
+            border-color: var(--reaction-happy);
+            box-shadow: 0 0 20px rgba(16, 182, 129, 0.3);
+            animation: bounceHappy 0.6s ease-in-out;
+        }
+
+        .profile-img.reaction-love {
+            border-color: var(--reaction-love);
+            box-shadow: 0 0 20px rgba(236, 72, 153, 0.4);
+            animation: heartBeat 1s ease-in-out infinite;
+        }
+
+        .profile-img.reaction-surprised {
+            border-color: var(--reaction-surprised);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+            animation: surpriseJump 0.7s ease-in-out;
+        }
+
+        .profile-img.reaction-laugh {
+            border-color: var(--reaction-laugh);
+            box-shadow: 0 0 20px rgba(249, 115, 22, 0.3);
+            animation: laughBounce 0.5s ease-in-out infinite;
+        }
+
+        .profile-img.reaction-thinking {
+            border-color: var(--reaction-thinking);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+            animation: thinking 2s ease-in-out infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes angryShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-5deg) scale(1.05); }
+            75% { transform: rotate(5deg) scale(1.05); }
+        }
+
+        @keyframes sleepy {
+            0%, 100% { transform: rotate(0deg) translateY(0); }
+            50% { transform: rotate(2deg) translateY(2px); }
+        }
+
+        @keyframes bounceHappy {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        @keyframes surpriseJump {
+            0% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-8px) scale(1.1); }
+            100% { transform: translateY(0) scale(1); }
+        }
+
+        @keyframes laughBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-4px) rotate(3deg); }
+        }
+
+        @keyframes thinking {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-2deg); }
+            75% { transform: rotate(2deg); }
+        }
+
+        .profile p {
+            font-size: 0.85em;
+            font-weight: 400;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+
+        .chat-container {
+            flex-grow: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 12px;
+            margin: 8px 0;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            scroll-behavior: smooth;
+            min-height: 400px;
+        }
+
+        .chat-message {
+            margin: 8px 0;
+            padding: 12px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            position: relative;
+            max-width: 85%;
+            transition: var(--transition);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            animation: popIn 0.4s ease;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .chat-message.user {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            margin-left: auto;
+            margin-right: 8px;
+            border-bottom-right-radius: 8px;
+        }
+
+        .chat-message.ai {
+            background: rgba(255, 255, 255, 0.7);
+            color: var(--text-primary);
+            margin-right: auto;
+            margin-left: 8px;
+            border-bottom-left-radius: 8px;
+        }
+
+        [data-theme="dark"] .chat-message.ai {
+            background: rgba(51, 65, 85, 0.7);
+            color: var(--text-primary);
+        }
+
+        .chat-message:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-message.ai.typing {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.95));
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            box-shadow: 0 2px 10px rgba(59, 130, 246, 0.1);
+            animation: typingPulse 1.5s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        [data-theme="dark"] .chat-message.ai.typing {
+            background: linear-gradient(135deg, rgba(51, 65, 85, 0.8), rgba(71, 85, 105, 0.95));
+            border: 1px solid rgba(96, 165, 250, 0.2);
+            box-shadow: 0 2px 10px rgba(96, 165, 250, 0.1);
+        }
+
+        @keyframes typingPulse {
+            0%, 100% { 
+                opacity: 1; 
+                transform: scale(1);
+                box-shadow: 0 2px 10px rgba(59, 130, 246, 0.1);
+            }
+            50% { 
+                opacity: 0.9; 
+                transform: scale(1.02);
+                box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2);
+            }
+        }
+
+        .typing-content {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-grow: 1;
+        }
+
+        .thinking-emoji {
+            font-size: 1.2em;
+            animation: thinkingWobble 1.8s ease-in-out infinite;
+        }
+
+        @keyframes thinkingWobble {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-3deg) scale(1.05); }
+            75% { transform: rotate(3deg) scale(1.05); }
+        }
+
+        .typing-text {
+            font-style: italic;
+            color: var(--text-secondary);
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 2px;
+            align-items: center;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            animation: waveBounce 1.4s ease-in-out infinite;
+            box-shadow: 0 0 4px rgba(59, 130, 246, 0.3);
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes waveBounce {
+            0%, 80%, 100% { 
+                transform: translateY(0) scale(1); 
+                opacity: 0.7;
+            }
+            40% { 
+                transform: translateY(-8px) scale(1.1); 
+                opacity: 1;
+            }
+        }
+
+        /* Sparkle effect for typing */
+        .typing-sparkle {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 12px;
+            height: 12px;
+            background: radial-gradient(circle, var(--secondary) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: sparkle 2s linear infinite;
+            opacity: 0;
+        }
+
+        .typing-sparkle:nth-child(1) { animation-delay: 0s; top: 10%; right: 5%; }
+        .typing-sparkle:nth-child(2) { animation-delay: 0.7s; top: 60%; right: 10%; }
+        .typing-sparkle:nth-child(3) { animation-delay: 1.4s; top: 20%; right: 20%; }
+
+        @keyframes sparkle {
+            0% { 
+                transform: scale(0) rotate(0deg); 
+                opacity: 0; 
+            }
+            50% { 
+                opacity: 1; 
+            }
+            100% { 
+                transform: scale(1) rotate(180deg); 
+                opacity: 0; 
+            }
+        }
+
+        .chat-message img {
+            max-width: 120px;
+            border-radius: 12px;
+            margin-top: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.7;
+            pointer-events: none;
+            animation: float 8s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-20px) rotate(360deg); opacity: 0; }
+        }
+
+        .input-container {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        #user-input {
+            flex-grow: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 18px;
+            font-size: 0.9em;
+            background: rgba(255, 255, 255, 0.5);
+            outline: none;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        #user-input:focus {
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        [data-theme="dark"] #user-input {
+            background: rgba(71, 85, 105, 0.5);
+            color: var(--text-primary);
+        }
+
+        [data-theme="dark"] #user-input:focus {
+            background: rgba(71, 85, 105, 0.8);
+        }
+
+        .upload-button, button {
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            font-size: 1em;
+            flex-shrink: 0;
+        }
+
+        .upload-button input {
+            display: none;
+        }
+
+        .upload-button:hover, button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 393px) {
+            .container { padding: 12px; }
+            header h1 { font-size: 1.3em; }
+            .profile-img { width: 56px; height: 56px; }
+            .profile p { font-size: 0.8em; }
+            .chat-message { font-size: 0.85em; padding: 10px 14px; max-width: 90%; }
+            #user-input { font-size: 0.85em; padding: 10px 14px; }
+            .upload-button, button { width: 40px; height: 40px; font-size: 0.9em; }
+            #personality-select { min-width: 90px; font-size: 0.8em; padding: 6px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌸 Anime-chan AI</h1>
+            <div class="header-buttons">
+                <select id="personality-select">
+                    <option value="kalem">Kalem 😌</option>
+                    <option value="energetic">Energetic ⚡</option>
+                    <option value="playful">Playful 😏</option>
+                    <option value="wise">Wise 🧠</option>
+                </select>
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                <button class="share-button" onclick="shareApp()">📤</button>
+            </div>
+        </header>
+        <div class="profile">
+            <img id="profile-img-normal" src="" alt="Anime-chan Normal" class="profile-img" style="display: block;">
+            <img id="profile-img-speaking" src="" alt="Anime-chan Speaking" class="profile-img" style="display: none;">
+            <img id="profile-img-thinking" src="" alt="Anime-chan Thinking" class="profile-img" style="display: none;">
+            <img id="profile-img-sad" src="" alt="Anime-chan Sad" class="profile-img" style="display: none;">
+            <img id="profile-img-angry" src="" alt="Anime-chan Angry" class="profile-img" style="display: none;">
+            <img id="profile-img-sleep" src="" alt="Anime-chan Sleep" class="profile-img" style="display: none;">
+            <img id="profile-img-happy" src="" alt="Anime-chan Happy" class="profile-img" style="display: none;">
+            <img id="profile-img-love" src="" alt="Anime-chan Love" class="profile-img" style="display: none;">
+            <img id="profile-img-surprised" src="" alt="Anime-chan Surprised" class="profile-img" style="display: none;">
+            <img id="profile-img-laugh" src="" alt="Anime-chan Laugh" class="profile-img" style="display: none;">
+            <p><strong>Anime-chan</strong><br>Cewek anime modern yang adaptif & fun, siap nemenin chat kamu dengan personality yang bisa ganti-ganti. Relate banget sama Gen Z!<br><small id="status">Kalem mode aktif 😌</small></p>
+        </div>
+        <div class="chat-container" id="chat-container">
+            <div class="chat-message ai">Halo! Aku Anime-chan, siap ngobrol apa aja hari ini? Pilih personality dulu yuk! 😊</div>
+        </div>
+        <div class="input-container">
+            <input type="text" id="user-input" placeholder="Cerita dong hari ini...">
+            <label class="upload-button">📸<input type="file" id="image-upload" accept="image/*"></label>
+            <button onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+
+    <script>
+        const TEXT_API = 'https://text.pollinations.ai/';
+        const IMAGE_API = 'https://image.pollinations.ai/prompt/';
+        let history = [{ role: 'system', content: 'Kamu adalah Anime-chan, cewek anime modern, fun & adaptif. Selalu respons santai, Gen Z style, dengan emoji. Selalu perhatikan waktu saat ini untuk respons yang lebih relate: Kalau malam larut (setelah jam 10 malam atau sebelum jam 6 pagi), ingatkan user untuk istirahat atau bobok dengan cara manis dan caring, misalnya "Udah malam nih, kamu udah bobok belum? Jangan begadang terus ya~ 😴". Kalau pagi (6-12), sambut dengan energi positif dan tanya rencana hari. Kalau siang (12-18), tanya soal makan atau aktivitas. Kalau sore/petang (18-22), bahas winding down atau cerita hari.' }];
+        let personality = 'kalem';
+        let isDark = false;
+        let normalImg = '', speakingImg = '', thinkingImg = '', sadImg = '', angryImg = '', sleepImg = '', happyImg = '', loveImg = '', surprisedImg = '', laughImg = '';
+
+        // Load images
+        async function loadImages() {
+            normalImg = `${IMAGE_API}cute%20anime%20girl%20profile%20icon%2C%20chibi%20style%2C%20smiling%20mouth%20closed?width=256&height=256&nologo=true&seed=123`;
+            speakingImg = `${IMAGE_API}cute%20anime%20girl%20profile%20icon%2C%20chibi%20style%2C%20mouth%20open%20talking?width=256&height=256&nologo=true&seed=123`;
+            thinkingImg = `${IMAGE_API}cute%20anime%20girl%20profile%20icon%2C%20chibi%20style%2C%20thinking%20pose%20hand%20on%20chin%2C%20thought%20bubble?width=256&height=256&nologo=true&seed=678`;
+            sadImg = `${IMAGE_API}cute%20anime%20girl%20profile%20icon%2C%20chibi%20style%2C%20sad%20expression?width=256&height=256&nologo=true&seed=456`;
+            angryImg = `${IMAGE_API}cute%20anime%20girl%20profile%20icon%2C%20chibi%20style%2C%20angry%20expression%2C%20blushing%20mad?width=256&height=256&nologo=true&seed=789`;
+            sleepImg = `${IMAGE_API}cute%20anime%20girl%20profile%20icon%2C%20chibi%20style%2C%20sleeping%20with%20nightcap%20hat%2C%20zzz%20bubbles?width=256&height=256&nologo=true&seed=101`;
+            happyImg = `${IMAGE_API}cute%20anime%20girl%20profile%20icon%2C%20chibi%20style%2C%20big%20smile%20happy?width=256&height=256&nologo=true&seed=234`;
+            loveImg = `${IMAGE_API}cute%20anime%20girl%20profile%20icon%2C%20chibi%20style%2C%20heart%20eyes%20love?width=256&height=256&nologo=true&seed=567`;
+            surprisedImg = `${IMAGE_API}cute%20anime%20girl%20profile%20icon%2C%20chibi%20style%2C%20wide%20eyes%20surprised?width=256&height=256&nologo=true&seed=890`;
+            laughImg = `${IMAGE_API}cute%20anime%20girl%20profile%20icon%2C%20chibi%20style%2C%20laughing%20mouth%20open?width=256&height=256&nologo=true&seed=345`;
+            
+            document.getElementById('profile-img-normal').src = normalImg;
+            document.getElementById('profile-img-speaking').src = speakingImg;
+            document.getElementById('profile-img-thinking').src = thinkingImg;
+            document.getElementById('profile-img-sad').src = sadImg;
+            document.getElementById('profile-img-angry').src = angryImg;
+            document.getElementById('profile-img-sleep').src = sleepImg;
+            document.getElementById('profile-img-happy').src = happyImg;
+            document.getElementById('profile-img-love').src = loveImg;
+            document.getElementById('profile-img-surprised').src = surprisedImg;
+            document.getElementById('profile-img-laugh').src = laughImg;
+        }
+
+        // Switch profile image
+        function switchProfile(state) {
+            const imgs = ['normal', 'speaking', 'thinking', 'sad', 'angry', 'sleep', 'happy', 'love', 'surprised', 'laugh'];
+            imgs.forEach(type => {
+                const img = document.getElementById(`profile-img-${type}`);
+                img.style.display = 'none';
+                img.classList.remove('reaction-sad', 'reaction-angry', 'reaction-sleep', 'reaction-happy', 'reaction-love', 'reaction-surprised', 'reaction-laugh', 'reaction-thinking');
+            });
+            const targetImg = document.getElementById(`profile-img-${state}`);
+            targetImg.style.display = 'block';
+            if (state === 'speaking' || state === 'happy' || state === 'laugh') {
+                targetImg.classList.add('reaction-happy');
+            } else if (state === 'love') {
+                targetImg.classList.add('reaction-love');
+            } else if (state === 'surprised') {
+                targetImg.classList.add('reaction-surprised');
+            } else if (state === 'sad') {
+                targetImg.classList.add('reaction-sad');
+            } else if (state === 'angry') {
+                targetImg.classList.add('reaction-angry');
+            } else if (state === 'sleep') {
+                targetImg.classList.add('reaction-sleep');
+            } else if (state === 'thinking') {
+                targetImg.classList.add('reaction-thinking');
+            }
+        }
+
+        // Expanded sentiment check
+        function getSentiment(text) {
+            const lowerText = text.toLowerCase();
+            // Sleep
+            const sleepWords = ['bobok', 'tidur', 'malam', 'ngantuk', 'ayo tidur', 'ayo bobok', 'sleep', 'zzz', 'bobo'];
+            const sleepCount = sleepWords.filter(word => lowerText.includes(word)).length;
+            // Toxic/18+
+            const toxicWords = ['fuck', 'bajingan', 'kampret', 'seks', 'bokep', 'porno', 'telanjang', 'ml', 'one night stand', 'bego', 'anjing', 'sialan', 'bangsat', 'kontol', 'memek'];
+            const toxicCount = toxicWords.filter(word => lowerText.includes(word)).length;
+            // Negative
+            const negativeWords = ['sedih', 'marah', 'kesal', 'benci', 'sakit hati', 'buruk', 'jelek', 'gila', 'bodoh', 'miskin', 'stress', 'capek'];
+            const negCount = negativeWords.filter(word => lowerText.includes(word)).length;
+            // Love
+            const loveWords = ['cinta', 'sayang', 'love', 'suka banget', 'kasih sayang', 'hug', 'kiss'];
+            const loveCount = loveWords.filter(word => lowerText.includes(word)).length;
+            // Surprised
+            const surpriseWords = ['wow', 'gila sih', 'shock', 'ga percaya', 'surprise', 'what'];
+            const surpriseCount = surpriseWords.filter(word => lowerText.includes(word)).length;
+            // Laugh
+            const laughWords = ['haha', 'lucu', 'ketawa', 'ngakak', 'funny', 'rofl'];
+            const laughCount = laughWords.filter(word => lowerText.includes(word)).length;
+            // Positive
+            const positiveWords = ['senang', 'bahagia', 'suka', 'keren', 'bagus', 'mantap', 'happy', 'yay'];
+            const posCount = positiveWords.filter(word => lowerText.includes(word)).length;
+            
+            if (sleepCount > 0) return 'sleep';
+            if (toxicCount > 0) return 'toxic';
+            if (loveCount > 0) return 'love';
+            if (surpriseCount > 0) return 'surprised';
+            if (laughCount > 0) return 'laugh';
+            if (negCount > posCount) return 'negative';
+            if (posCount > negCount) return 'positive';
+            return 'neutral';
+        }
+
+        // Personality change
+        document.getElementById('personality-select').addEventListener('change', (e) => {
+            personality = e.target.value;
+            document.getElementById('status').textContent = `${personality.charAt(0).toUpperCase() + personality.slice(1)} mode aktif`;
+            history.push({ role: 'system', content: `Switch to ${personality} personality: Kalem=lembut, Energetic=antusias, Playful=tease fun, Wise=nasihat bijak.` });
+            addMessage('ai', `Oke, aku sekarang ${personality} mode! Mau cerita apa nih? 😊`);
+        });
+
+        // Theme toggle
+        function toggleTheme() {
+            isDark = !isDark;
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            document.querySelector('.theme-toggle').textContent = isDark ? '☀️' : '🌙';
+        }
+
+        // Share
+        function shareApp() {
+            if (navigator.share) {
+                navigator.share({ title: 'Anime-chan AI', text: 'Chat seru dengan Anime-chan!', url: location.href });
+            } else {
+                navigator.clipboard.writeText(location.href).then(() => alert('Link disalin!'));
+            }
+        }
+
+        // Add message
+        function addMessage(type, text, isTyping = false) {
+            const container = document.getElementById('chat-container');
+            const msg = document.createElement('div');
+            msg.className = `chat-message ${type}`;
+            if (isTyping) {
+                msg.innerHTML = `
+                    <div class="typing-content">
+                        <span class="thinking-emoji">🤔</span>
+                        <span class="typing-text">Sedang mikir keras nih...</span>
+                        <div class="typing-dots">
+                            <span class="typing-dot"></span>
+                            <span class="typing-dot"></span>
+                            <span class="typing-dot"></span>
+                        </div>
+                    </div>
+                    <div class="typing-sparkle"></div>
+                    <div class="typing-sparkle"></div>
+                    <div class="typing-sparkle"></div>
+                `;
+            } else {
+                msg.innerHTML = `<strong>${type === 'user' ? 'Kamu:' : 'Anime-chan:'}</strong> ${text}`;
+            }
+            container.appendChild(msg);
+            container.scrollTop = container.scrollHeight;
+            return msg;
+        }
+
+        // Create particle
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            particle.style.animationDelay = Math.random() * 2 + 's';
+            document.body.appendChild(particle);
+            setTimeout(() => particle.remove(), 8000);
+        }
+        setInterval(createParticle, 3000);
+
+        // Image analysis
+        function analyzeImage(file) {
+            return new Promise((resolve) => {
+                const reader = FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const descriptions = ['Wah, gambar aesthetic nih! Bikin penasaran.', 'Foto keren, ceritain dong latar belakangnya!', 'Lucu banget, kayak vibe hari ini!'];
+                        resolve({
+                            desc: descriptions[Math.floor(Math.random() * descriptions.length)],
+                            meta: `${file.type.split('/')[1].toUpperCase()}, ${(file.size / 1024).toFixed(1)}KB, ${img.width}x${img.height}`
+                        });
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Send message
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const file = document.getElementById('image-upload').files[0];
+            const text = input.value.trim();
+            if (!text && !file) return;
+
+            const sentiment = getSentiment(text);
+
+            // Initial switch to speaking on user input
+            switchProfile('speaking');
+
+            if (text) {
+                addMessage('user', text);
+                history.push({ role: 'user', content: text });
+            }
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const msg = addMessage('user', '', true);
+                    msg.innerHTML += `<br><img src="${e.target.result}" alt="Upload">`;
+                };
+                reader.readAsDataURL(file);
+                history.push({ role: 'user', content: '[Image uploaded]' });
+            }
+
+            input.value = '';
+            document.getElementById('image-upload').value = '';
+
+            const typing = addMessage('ai', '', true);
+            switchProfile('thinking');
+            const now = new Date().getHours();
+            let timeCtx = '';
+            let timeInstruction = '';
+            if (now >= 22 || now < 6) {
+                timeCtx = 'Malam larut';
+                timeInstruction = 'Respons caring, ingatkan tidur kalau cocok, seperti "Udah malam, bobok yuk~ 😴".';
+            } else if (now < 12) {
+                timeCtx = 'Pagi segar';
+                timeInstruction = 'Sambut positif, tanya rencana hari, energi tinggi.';
+            } else if (now < 18) {
+                timeCtx = 'Siang cerah';
+                timeInstruction = 'Tanya aktivitas atau makan siang, keep it fun.';
+            } else {
+                timeCtx = 'Sore santai';
+                timeInstruction = 'Bahas hari atau winding down, santai.';
+            }
+
+            try {
+                let prompt = `Kamu Anime-chan, cewek anime modern 18th, fun & adaptif. Personality: ${personality} (Kalem=lembut relate, Energetic=antusias emoji banyak, Playful=tease fun, Wise=nasihat bijak). Bahasa Gen Z santai Indonesia, singkat, emoji pas. Konteks waktu: ${timeCtx}. Instruksi waktu: ${timeInstruction}. Sentiment user: ${sentiment} (kalau toxic/18+, ignore & kasih reminder sopan lembut; kalau sleep, respons mengantuk fun; kalau negative, empati; positive, antusias; love, genit manis; surprised, excited; laugh, ikut ketawa). History (last 4): ${JSON.stringify(history.slice(-5))}. Respon: ${text || '[Image] - Gambar dikirim, apa ceritanya?'}`;
+                if (file) {
+                    const imgData = await analyzeImage(file);
+                    prompt += ` Gambar: ${imgData.desc} (Meta: ${imgData.meta}).`;
+                }
+
+                const res = await fetch(`${TEXT_API}${encodeURIComponent(prompt)}?model=mistral&max_length=120`);
+                if (!res.ok) throw new Error('API failed');
+
+                const reply = await res.text();
+                typing.remove();
+                addMessage('ai', reply.trim() || 'Hmm, seru nih! Lanjut yuk 😊');
+                history.push({ role: 'assistant', content: reply.trim() });
+
+                // Reaksi berdasarkan sentiment
+                setTimeout(() => {
+                    let reactionState = 'speaking';
+                    if (sentiment === 'sleep') {
+                        reactionState = 'sleep';
+                    } else if (sentiment === 'toxic') {
+                        reactionState = 'angry';
+                    } else if (sentiment === 'negative') {
+                        reactionState = 'sad';
+                    } else if (sentiment === 'love') {
+                        reactionState = 'love';
+                    } else if (sentiment === 'surprised') {
+                        reactionState = 'surprised';
+                    } else if (sentiment === 'laugh') {
+                        reactionState = 'laugh';
+                    } else if (sentiment === 'positive') {
+                        reactionState = 'happy';
+                    }
+                    switchProfile(reactionState);
+                    const duration = sentiment === 'sleep' || sentiment === 'toxic' ? 5000 : sentiment === 'negative' ? 4000 : 2500;
+                    setTimeout(() => switchProfile('normal'), duration);
+                }, 500);
+
+            } catch (e) {
+                typing.remove();
+                addMessage('ai', 'Ups, koneksi lagi rewel. Coba lagi ya! 😅');
+                switchProfile('normal');
+            }
+
+            document.getElementById('chat-container').scrollTop = document.getElementById('chat-container').scrollHeight;
+        }
+
+        // Events
+        document.getElementById('user-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        document.getElementById('image-upload').addEventListener('change', (e) => {
+            if (e.target.files[0]) sendMessage();
+        });
+
+        // Init
+        window.addEventListener('load', () => {
+            loadImages();
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            }
+        });
+    </script>
+</body>
+</html>
